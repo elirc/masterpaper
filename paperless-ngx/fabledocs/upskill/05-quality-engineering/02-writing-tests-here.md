@@ -24,7 +24,7 @@ Target a serializer rule, assert 400 + the error key. Example target: ASN above 
 
 ## Recipe 3: Permission failure (the two-user test)
 
-House pattern in [test_api_permissions.py](../../../src/documents/tests/test_api_permissions.py): owner creates; other user (authenticated, non-superuser) must get 404-or-403 on detail **and** absence from list. Always assert both — detail checks and list filtering are separate mechanisms ([03-.../03](../../03-architecture-and-patterns/03-validation-auth-and-permissions.md)). Add the grant via `set_permissions_for_object` and assert access flips.
+House pattern in [test_api_permissions.py](../../../src/documents/tests/test_api_permissions.py): owner creates; other user (authenticated, non-superuser) must get 404-or-403 on detail **and** absence from list. Always assert both — detail checks and list filtering are separate mechanisms ([03-.../03](../03-architecture-and-patterns/03-validation-auth-and-permissions.md)). Add the grant via `set_permissions_for_object` and assert access flips.
 
 ## Recipe 4: Cross-user leak via aggregates
 

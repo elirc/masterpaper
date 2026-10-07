@@ -49,7 +49,7 @@ This test fails if the endpoint makes more or fewer than 3 queries. Use it to pr
 
 ## The BulkPermissionMixin Query Math
 
-[src/documents/views.py](../src/documents/views.py) — `BulkPermissionMixin` collapses guardian permission queries from N*2 to 2.
+[src/documents/views.py](../../src/documents/views.py) — `BulkPermissionMixin` collapses guardian permission queries from N*2 to 2.
 
 Without `BulkPermissionMixin`:
 - For each of 25 documents: 1 query for `UserObjectPermission` + 1 query for `GroupObjectPermission` = 50 queries
@@ -108,7 +108,7 @@ The full-text search goes through Tantivy (a Rust library), not PostgreSQL `LIKE
 
 The threshold constant:
 
-[src/documents/views.py](../src/documents/views.py) — `TANTIVY_INTERSECT_THRESHOLD` controls when a Tantivy result set is intersected with the database queryset vs. returned directly. Above the threshold, intersecting is cheaper (fewer DB round-trips). Below it, returning directly is cheaper.
+[src/documents/views.py](../../src/documents/views.py) — `TANTIVY_INTERSECT_THRESHOLD` controls when a Tantivy result set is intersected with the database queryset vs. returned directly. Above the threshold, intersecting is cheaper (fewer DB round-trips). Below it, returning directly is cheaper.
 
 The performance implication: for very large result sets, the search is fast (Tantivy) but the subsequent queryset filtering is a database IN clause with many PKs, which can be slow if the index isn't optimal.
 
@@ -134,7 +134,7 @@ For the `StoredLRUCache` (stem cache): `load()` and `save()` transfer the entire
 
 ## The `only()` Pattern and Deferred Fields
 
-[src/documents/caching.py:265-271](../src/documents/caching.py#L265-L271) — `Document.objects.only("pk", "checksum", "archive_checksum", "archive_filename")` loads a document with only four fields. All other fields are deferred — accessing them triggers a second SQL query.
+[src/documents/caching.py:265-271](../../src/documents/caching.py#L265-L271) — `Document.objects.only("pk", "checksum", "archive_checksum", "archive_filename")` loads a document with only four fields. All other fields are deferred — accessing them triggers a second SQL query.
 
 If you write code that accesses a deferred field inside a loop, you'll have N+1 queries:
 

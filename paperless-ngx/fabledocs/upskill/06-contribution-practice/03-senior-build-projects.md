@@ -18,7 +18,7 @@ Interview story potential: race conditions, partial indexes, migrating constrain
 
 ## P2: Outbox for workflow side effects (1–2 weeks)
 
-Problem: emails/webhooks enqueue outside the DB transaction — crash between commit and publish loses actions ([03-.../04](../../03-architecture-and-patterns/04-side-effects-async-and-reliability.md)).
+Problem: emails/webhooks enqueue outside the DB transaction — crash between commit and publish loses actions ([03-.../04](../03-architecture-and-patterns/04-side-effects-async-and-reliability.md)).
 Design: `OutboxAction` table written inside the mutating transaction; beat-driven relay publishes to Celery with attempt counts and dead-letter status; webhook/email actions become consumers of outbox rows. Files: new model+migration, [workflows/actions.py](../../../src/documents/workflows/actions.py), relay task in tasks.py, admin/UI surface for dead letters.
 Tests: kill-between-commit-and-publish simulation (transaction hooks), duplicate-delivery tolerance, relay idempotency.
 Rollout: shadow mode first (write outbox rows AND direct-enqueue; compare) → cut over → cleanup job. Rollback: revert to direct enqueue; outbox table remains harmless.
@@ -27,7 +27,7 @@ Interview story: the outbox pattern implemented, not just recited.
 
 ## P3: views.py decomposition with import-stability guarantee (3–5 days)
 
-Problem: 5145-line views.py ([critique #3](../../03-architecture-and-patterns/06-architecture-critique.md)). Split into `documents/views/` package (documents, search, bulk, sharing, tasks, system) with `__init__.py` re-exporting everything so [urls.py](../../../src/paperless/urls.py) and tests don't change.
+Problem: 5145-line views.py ([critique #3](../03-architecture-and-patterns/06-architecture-critique.md)). Split into `documents/views/` package (documents, search, bulk, sharing, tasks, system) with `__init__.py` re-exporting everything so [urls.py](../../../src/paperless/urls.py) and tests don't change.
 Method: mechanical moves only, zero behavior diffs; enforce with an import-surface snapshot test written *first*, plus the full suite.
 Rollout: one PR per section to keep review tractable. Rollback: trivial (moves).
 Open question for maintainers: is churn worth it near release windows? (Timing, not correctness.)
@@ -35,7 +35,7 @@ Interview story: refactoring at scale with safety rails — reviewers' favorite 
 
 ## P4: Metrics + tracing skeleton (1–2 weeks)
 
-Problem: no RED metrics or trace propagation ([05-.../06](../../05-quality-engineering/06-observability-and-operations.md)). Add optional OTel: Django + Celery auto-instrumentation, task-id → trace-id bridging (contextvar already exists, [tasks.py#L134](../../../src/documents/tasks.py#L134)), consumption-duration histogram, queue-age gauge; all behind `PAPERLESS_ENABLE_OTEL`.
+Problem: no RED metrics or trace propagation ([05-.../06](../05-quality-engineering/06-observability-and-operations.md)). Add optional OTel: Django + Celery auto-instrumentation, task-id → trace-id bridging (contextvar already exists, [tasks.py#L134](../../../src/documents/tasks.py#L134)), consumption-duration histogram, queue-age gauge; all behind `PAPERLESS_ENABLE_OTEL`.
 Constraint that makes it senior: self-hosted users must pay **zero** cost when disabled — lazy imports, no-op providers. Tests: instrumentation on/off parity.
 Rollout: docs + example compose with an OTLP collector. Rollback: env off.
 Interview story: observability design under a "free when off" constraint.

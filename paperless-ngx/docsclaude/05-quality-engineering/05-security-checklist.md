@@ -10,7 +10,7 @@ The system has four trust boundaries:
 
 1. **HTTP API:** Authenticated users. DRF handles authentication and session management.
 2. **Consume folder:** Files dropped by the OS user running the Celery worker. No user authentication — the file system ACL is the only defense.
-3. **Email fetch:** Messages from configured IMAP accounts. The email content is untrusted; the IMAP credentials are trusted (stored in the DB, encrypted at rest via Django's `SECRET_KEY`).
+3. **Email fetch:** Messages from configured IMAP accounts. The email content is untrusted; the IMAP credentials are trusted. Note that `MailAccount.password` is a plain `models.TextField` (`src/paperless_mail/models.py`, ~line 45), so the credentials are stored **unencrypted** in the DB: anyone with a DB dump or DB read access has them.
 4. **Redis/Celery queue:** Assumed to be an internal, trusted service. Messages in the queue are HMAC-signed, but Redis itself is not authenticated by default in many configurations.
 
 ---
@@ -36,7 +36,7 @@ Celery task payloads and the classifier model file are HMAC-signed with `setting
 The Django ORM parameterizes all queries. Direct SQL string interpolation is not used in the codebase (verified: no `cursor.execute(f"..." )` patterns with user-controlled data).
 
 **Stored XSS:**
-Document titles and content are not rendered as raw HTML in the Angular frontend. Template bindings use text interpolation (`{{ value }}`), which Angular escapes. The `bleach` library is in the dependencies for HTML sanitization — check where it's used.
+Document titles and content are not rendered as raw HTML in the Angular frontend. Template bindings use text interpolation (`{{ value }}`), which Angular escapes. The `bleach` library is in the dependencies for HTML sanitization; in this snapshot its only non-test use is the mail parser (`src/paperless/parsers/mail.py`).
 
 ---
 
@@ -46,15 +46,21 @@ Document titles and content are not rendered as raw HTML in the Angular frontend
 
 Workflow webhook actions send HTTP requests to user-configured URLs:
 
-[src/documents/workflows/actions.py](../src/documents/workflows/actions.py) — `execute_webhook_action` sends an HTTP POST to the workflow action's target URL.
+[src/documents/workflows/actions.py](../../src/documents/workflows/actions.py) — `execute_webhook_action` (~line 190) builds the payload and queues the `send_webhook` Celery task (`apply_async`); the HTTP POST itself happens in [src/documents/workflows/webhooks.py](../../src/documents/workflows/webhooks.py).
 
-A user can configure a webhook URL of `http://169.254.169.254/latest/meta-data/` (AWS metadata endpoint) or `http://localhost:5432/` (internal database). There is no URL allowlist, scheme restriction, or SSRF defense. This is a known risk in webhook-based systems.
+> **Status 2026-10-06 (corrected):** an earlier version of this page said there was "no URL allowlist, scheme restriction, or SSRF defense." That is wrong for this snapshot. The guard exists but is **opt-in**:
+>
+> - `send_webhook` calls `validate_outbound_http_url` (`src/paperless/network.py`) with `WEBHOOKS_ALLOWED_SCHEMES` (default `http`, `https`) and `WEBHOOKS_ALLOWED_PORTS` (default empty = any port).
+> - `WebhookTransport` resolves the hostname once, rejects non-public IPs (`is_public_ip`: private, loopback, link-local, multicast, unspecified) **only when** `allow_internal` is false, then pins the request to the vetted IP while keeping `Host`/SNI. That closes the DNS-rebinding window between check and connect. `follow_redirects=False` closes the redirect bypass.
+> - But `WEBHOOKS_ALLOW_INTERNAL_REQUESTS` comes from `PAPERLESS_WEBHOOKS_ALLOW_INTERNAL_REQUESTS` and **defaults to `"true"`** (`src/paperless/settings/__init__.py`, ~line 1158).
+>
+> So on a default install, a user who can create workflows can still point a webhook at `http://169.254.169.254/latest/meta-data/` (link-local) or `http://localhost:5432/`. The seam is now "secure mechanism, insecure default," which teaches better than "no defense."
 
-Mitigation if you add this feature: validate the URL against an allowlist of schemes (`https` only) and optionally block private IP ranges.
+Hardening: set `PAPERLESS_WEBHOOKS_ALLOW_INTERNAL_REQUESTS=false`, restrict `PAPERLESS_WEBHOOKS_ALLOWED_SCHEMES=https`, and set an explicit port list.
 
 **Template injection in workflow title templates:**
 
-[src/documents/workflows/mutations.py](../src/documents/workflows/mutations.py) — `parse_w_workflow_placeholders` renders user-defined templates with document data. Verify whether this uses Jinja2 or Django's template engine and whether unsafe operations are available. If `{{ 7*7 }}` evaluates to `49` in a title template, Jinja2's default sandbox is not active.
+[src/documents/templating/workflows.py](../../src/documents/templating/workflows.py) — `parse_w_workflow_placeholders` (imported by `workflows/mutations.py`) renders user-defined templates with document data. It uses Jinja2 through `_template_environment` from `src/documents/templating/environment.py`, a `SandboxedEnvironment` subclass that also refuses to call methods named `save`, `delete`, or `update`. `{{ 7*7 }}` *does* evaluate to `49`, because arithmetic is allowed in the sandbox. What the sandbox blocks is attribute walks like `__class__.__mro__`. Note `autoescape=False`: output is plain text, so it must never be rendered as HTML.
 
 **Redis trust model:**
 
@@ -78,7 +84,7 @@ The email consumer fetches and processes attachments from IMAP accounts. A malic
 grep -r "bleach" src/
 ```
 
-`bleach.clean(text, tags=[], strip=True)` strips all HTML tags. It's likely used to sanitize document titles or content before storage, preventing HTML injection if document content is ever rendered in a context that interprets HTML.
+`bleach.clean(text, tags=[], strip=True)` strips all HTML tags. In this snapshot the grep finds exactly one non-test hit: `src/paperless/parsers/mail.py` imports `clean` and `linkify` to sanitize email HTML before it is rendered for archiving. It is **not** applied to document titles or content at storage time. Those rely on Angular's interpolation escaping.
 
 ---
 
@@ -142,10 +148,10 @@ When reviewing new code, verify:
 
 ## Drills
 
-1. Find `execute_webhook_action` in [src/documents/workflows/actions.py](../src/documents/workflows/actions.py). Does it validate the URL scheme? Does it block private IP ranges? What is the full SSRF attack path?
+1. Trace `execute_webhook_action` in [src/documents/workflows/actions.py](../../src/documents/workflows/actions.py) into `send_webhook` / `WebhookTransport` in `src/documents/workflows/webhooks.py`. Where is the URL scheme validated? Where are private IP ranges blocked, and under which setting? What is the full SSRF attack path on a *default* install, and which single env var closes it?
 
-2. `parse_w_workflow_placeholders` renders a template string. Open its implementation and determine: is it using Jinja2 or Django templates? If Jinja2, is `jinja2.sandbox.SandboxedEnvironment` used? What happens if a user sets a workflow title template to `{{ config.__class__.__mro__[-1].__subclasses__() }}`?
+2. `parse_w_workflow_placeholders` (`src/documents/templating/workflows.py`) renders a template string through the sandboxed `JinjaEnvironment`. Confirm the sandbox class in `templating/environment.py`. What happens if a user sets a workflow title template to `{{ config.__class__.__mro__[-1].__subclasses__() }}`?
 
 3. The consume folder is a trust boundary. If you deploy paperless-ngx on a shared server where another user can write to the consume folder, what attacks are possible? What mitigations would you apply?
 
-4. Review `set_permissions_for_object` in [src/documents/permissions.py](../src/documents/permissions.py). The `merge` parameter controls whether existing permissions are preserved. Find all call sites where `merge=False` is used. For each, verify whether the caller correctly handles the case where the document already has permissions that should be preserved.
+4. Review `set_permissions_for_object` in [src/documents/permissions.py](../../src/documents/permissions.py). The `merge` parameter controls whether existing permissions are preserved. Find all call sites where `merge=False` is used. For each, verify whether the caller correctly handles the case where the document already has permissions that should be preserved.

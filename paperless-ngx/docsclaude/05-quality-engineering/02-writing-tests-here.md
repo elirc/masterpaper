@@ -6,7 +6,7 @@ This file is a practical guide for writing new tests in this specific codebase. 
 
 ## Factory Boy Factories
 
-[src/documents/tests/factories.py](../src/documents/tests/factories.py) provides Factory Boy factories for the main models:
+[src/documents/tests/factories.py](../../src/documents/tests/factories.py) provides Factory Boy factories for the main models:
 
 | Factory | Model | Key customizable fields |
 |---|---|---|
@@ -222,10 +222,12 @@ def test_audit_log_records_document_creation():
     pass
 ```
 
-`@override_settings(AUDIT_LOG_ENABLED=True)` patches the settings value, but the audit log signals are registered at module import time based on `settings.AUDIT_LOG_ENABLED`. The conditional import has already run by the time the test starts.
+`@override_settings(AUDIT_LOG_ENABLED=True)` patches the settings value, but the audit log signals are registered at module import time based on `settings.AUDIT_LOG_ENABLED` (`auditlog.register(...)` calls near the end of `src/documents/models.py`, ~line 1230), and the `auditlog` app/middleware are appended to `INSTALLED_APPS`/`MIDDLEWARE` at settings load. The conditional import has already run by the time the test starts.
+
+> **Status 2026-10-06:** in this snapshot the flag defaults to **on** (`get_bool_from_env("PAPERLESS_AUDIT_LOG_ENABLED", "true")`) and `[tool.pytest_env]` does not override it, so registration has already happened in a normal test run. `override_settings(AUDIT_LOG_ENABLED=True)` is therefore enough for the *runtime* branches (e.g. the version-history `LogEntry` in `consumer.py`), and existing tests in `test_consumer.py` and `test_api_bulk_edit.py` do exactly that. The import-time trap bites in the opposite direction: `override_settings(AUDIT_LOG_ENABLED=False)` does not unregister the models.
 
 To test audit log behavior, you need to either:
-1. Set `AUDIT_LOG_ENABLED=True` in the test settings module (`src/paperless/settings/testing.py`)
+1. Rely on the default: `AUDIT_LOG_ENABLED` comes from `PAPERLESS_AUDIT_LOG_ENABLED` and defaults to `"true"` (`src/paperless/settings/__init__.py`, ~line 1002). There is no separate test-settings module; pytest uses `DJANGO_SETTINGS_MODULE = "paperless.settings"` plus env vars from `[tool.pytest_env]` in `pyproject.toml`, so add `PAPERLESS_AUDIT_LOG_ENABLED` there only if you need to flip it for the whole run
 2. Manually register the auditlog signals in a test fixture using `auditlog.register(Model)` / `auditlog.unregister(Model)`
 
 This is the practical implication of the conditional import pattern described in Module 04.

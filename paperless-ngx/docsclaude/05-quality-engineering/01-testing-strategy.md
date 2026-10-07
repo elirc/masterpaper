@@ -9,16 +9,27 @@ Understanding the test suite architecture before writing a single test is the di
 The codebase uses pytest (not Django's `unittest.TestCase` exclusively). The configuration is in `pyproject.toml`:
 
 ```toml
-[tool.pytest.ini_options]
-DJANGO_SETTINGS_MODULE = "paperless.settings.testing"
-addopts = "--strict-markers -p no:randomly"
+# Excerpt from pyproject.toml (pytest 9 native [tool.pytest] table)
+[tool.pytest]
+minversion = "9.0"
+pythonpath = [ "src" ]
+strict_markers = true
+testpaths = [ "src/documents/tests/", "src/paperless/tests/",
+              "src/paperless_mail/tests/", "src/paperless_ai/tests" ]
+addopts = [ "--pythonwarnings=all", "--cov", "--numprocesses=auto",
+            "--maxprocesses=16", "--dist=loadscope", ... ]
+DJANGO_SETTINGS_MODULE = "paperless.settings"
+
+[tool.pytest_env]
+PAPERLESS_CACHE_BACKEND = "django.core.cache.backends.locmem.LocMemCache"
+PAPERLESS_CHANNELS_BACKEND = "channels.layers.InMemoryChannelLayer"
 ```
 
-`-p no:randomly` disables random test ordering. Tests are expected to be independent, but randomization is disabled to make failures reproducible.
+There is no separate test settings module: tests use `paperless.settings` and override it through environment variables injected by `pytest-env` (`[tool.pytest_env]`).
 
-`--strict-markers` means any `@pytest.mark.X` marker must be pre-declared. Undeclared markers fail immediately rather than silently passing.
+`pytest-randomly` is present only as a commented-out dependency, so test order is not randomized. Tests are still expected to be independent, because `pytest-xdist` (`--numprocesses=auto --dist=loadscope`) runs them in parallel worker processes by default.
 
-`xdist` is in the dependencies for parallel test execution (`pytest-xdist`). The test suite can run with `-n auto` to parallelize across CPUs.
+`strict_markers = true` means any `@pytest.mark.X` marker must be pre-declared in the `markers` list (`live`, `nginx`, `gotenberg`, `tika`, `greenmail`, `date_parsing`, `management`, `search`, `api`). Undeclared markers fail immediately rather than silently passing.
 
 ---
 
@@ -26,11 +37,11 @@ addopts = "--strict-markers -p no:randomly"
 
 **What is tested:**
 - Consumer pipeline (unit and integration): `src/documents/tests/test_consumer.py`
-- API endpoints (integration via `APIClient`): `src/documents/tests/test_api.py`
-- Signal handlers: `src/documents/tests/test_consumer.py`, various
-- Permissions: `src/documents/tests/test_api.py` — auth boundary tests
+- API endpoints (integration via `APIClient`): split across ~20 `src/documents/tests/test_api_*.py` files (e.g. `test_api_documents.py`, `test_api_bulk_edit.py`, `test_api_workflows.py`)
+- Signal handlers: `src/documents/tests/test_consumer.py`, `test_task_signals.py`, `test_workflows.py`
+- Permissions: `src/documents/tests/test_api_permissions.py` — auth boundary tests
 - File handling: `src/documents/tests/test_file_handling.py`
-- Matching algorithms: `src/documents/tests/test_matching.py`
+- Matching algorithms: `src/documents/tests/test_matchables.py`
 - Sanity checker: `src/documents/tests/test_sanity_check.py`
 - Tasks: `src/documents/tests/test_tasks.py`
 
@@ -39,9 +50,9 @@ addopts = "--strict-markers -p no:randomly"
 - Celery task queue: most task tests mock the task execution, not the queue behavior
 - Redis channel layer: WebSocket tests mock the channel layer
 - Classifier training: training is tested against small fixture datasets, not real-world document distributions
+- Audit log code paths: `AUDIT_LOG_ENABLED` defaults to true (`PAPERLESS_AUDIT_LOG_ENABLED`, `src/paperless/settings/__init__.py` ~line 1002), and a handful of tests target it with `@override_settings(AUDIT_LOG_ENABLED=True)` (e.g. `test_consumer.py`, `test_api_bulk_edit.py`). But `pyproject.toml`'s `[tool.coverage.report] exclude_also` drops every `if settings.AUDIT_LOG_ENABLED:` line from coverage, so gaps there are invisible in the report
 
 **What is not tested at all:**
-- Audit log code paths (conditional on `AUDIT_LOG_ENABLED`, which is off in tests — see Module 04)
 - Multi-process Granian behavior
 - Network filesystem edge cases (NFS, CIFS)
 
@@ -62,7 +73,7 @@ For tests that need `on_commit` callbacks to fire, use `@pytest.mark.django_db(t
 
 The `settings` fixture (from `pytest_django.fixtures.SettingsWrapper`) patches Django settings for the duration of a single test:
 
-[src/documents/tests/conftest.py:53-61](../src/documents/tests/conftest.py#L53-L61):
+[src/documents/tests/conftest.py:53-61](../../src/documents/tests/conftest.py#L53-L61):
 ```python
 @pytest.fixture()
 def _media_settings(paperless_dirs: PaperlessDirs, settings) -> None:
@@ -77,7 +88,7 @@ Settings changes are rolled back after the test. This is safe. However, it only 
 
 ## The `paperless_dirs` / `_media_settings` Fixture Pattern
 
-[src/documents/tests/conftest.py:38-61](../src/documents/tests/conftest.py#L38-L61) — the standard test setup for any test that touches the file system:
+[src/documents/tests/conftest.py:38-61](../../src/documents/tests/conftest.py#L38-L61) — the standard test setup for any test that touches the file system:
 
 1. `paperless_dirs` creates a `PaperlessDirs` struct pointing at `tmp_path` subdirectories
 2. `_media_settings` patches Django settings to point at those temp dirs
@@ -89,7 +100,7 @@ The `PaperlessDirs` struct uses `frozen=True, slots=True` — it's immutable and
 
 ## The `sample_doc` Fixture
 
-[src/documents/tests/conftest.py:65-95](../src/documents/tests/conftest.py#L65-L95) — creates a `Document` model instance with real files in the temp directories. The checksums are hardcoded to match the actual sample files.
+[src/documents/tests/conftest.py:65-95](../../src/documents/tests/conftest.py#L65-L95) — creates a `Document` model instance with real files in the temp directories. The checksums are hardcoded to match the actual sample files.
 
 This fixture is used for tests that need to simulate a document that exists on disk. If you use `DocumentFactory()` alone (no `sample_doc`), the document has no files on disk — any code that tries to open the file will fail.
 
@@ -135,12 +146,12 @@ This is a systematic source of mock bugs. When a mock "doesn't work," verify you
 
 Tests mirror the source structure:
 - `src/documents/tests/test_consumer.py` → tests for `src/documents/consumer.py`
-- `src/documents/tests/test_api.py` → tests for `src/documents/views.py`
+- `src/documents/tests/test_api_*.py` → tests for `src/documents/views.py`, one file per resource area
 - `src/documents/tests/test_tasks.py` → tests for `src/documents/tasks.py`
 
-Conftest files provide shared fixtures:
-- `src/documents/tests/conftest.py` — document-specific fixtures
-- `src/conftest.py` — (if it exists) project-wide fixtures
+Conftest files provide shared fixtures. There is no project-wide `src/conftest.py`; each app owns its own:
+- `src/documents/tests/conftest.py` — document-specific fixtures (plus nested `search/` and `date_parsing/` conftests)
+- `src/paperless/tests/conftest.py`, `src/paperless_mail/tests/conftest.py`, `src/paperless_ai/tests/conftest.py`
 
 ---
 
@@ -152,7 +163,7 @@ Conftest files provide shared fixtures:
 - **`_media_settings` without `paperless_dirs`:** The `_media_settings` fixture depends on `paperless_dirs`. If you add `_media_settings` as a test dependency, pytest resolves `paperless_dirs` automatically. But if you use `settings.ORIGINALS_DIR` directly in a test without `_media_settings`, the path points at the production media directory (wherever `settings.py` defaults it), which may not exist in the test environment.
 - **`DocumentFactory()` without files:** `DocumentFactory()` creates a DB row but no files on disk. Code that opens `document.source_path` will raise `FileNotFoundError`. Use `sample_doc` when you need a document with real files.
 - **Testing implementation, not behavior:** A test that asserts `mock_save.call_count == 2` is testing that `save()` is called twice — an implementation detail. If you refactor to a single `save()` call, the test fails even if the behavior is correct. Test observable outputs (DB state, file system state, return values), not internal call patterns.
-- **Audit log untested by default:** Any code path guarded by `if settings.AUDIT_LOG_ENABLED:` is not covered in normal test runs. Use `@override_settings(AUDIT_LOG_ENABLED=True)` in a separate test if you add audit-log-dependent logic.
+- **Audit log invisible to coverage:** Code paths guarded by `if settings.AUDIT_LOG_ENABLED:` are excluded from the coverage report via `exclude_also`, so a missing test will not show up as a coverage drop. If you add audit-log-dependent logic, add an explicit test with `@override_settings(AUDIT_LOG_ENABLED=True)` (the pattern `test_consumer.py` already uses).
 - **Django test transaction isolation vs. Celery:** If a test dispatches a real Celery task (not mocked), the task runs in a separate process that opens its own DB connection. That connection does not see the test's uncommitted transaction. Always mock Celery tasks in tests unless you're writing a true integration test with `transaction=True`.
 
 ---

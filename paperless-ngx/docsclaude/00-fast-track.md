@@ -11,7 +11,7 @@ Total time: ~8 hours across two days.
 **Goal:** Know what this software does and why the architecture is shaped the way it is.
 
 1. Read the root [README.md](../README.md) (the repo's README, not this curriculum's). Note what problems it solves.
-2. Read [src/documents/models.py:1-100](../src/documents/models.py#L1-L100). Map the domain model: `Document`, `Correspondent`, `Tag`, `DocumentType`, `StoragePath`, `CustomField`. These are the nouns. Everything else is verbs.
+2. Read [src/documents/models.py:32-160](../src/documents/models.py#L32-L160). It holds `ModelWithOwner` and `MatchingModel`, then `Correspondent` (~96), `Tag` (~102), `DocumentType` (~141), `StoragePath` (~147), and the start of `Document` (~157). `CustomField` is much further down (~1036). Map the domain model: `Document`, `Correspondent`, `Tag`, `DocumentType`, `StoragePath`, `CustomField`. These are the nouns. Everything else is verbs.
 3. Read [src/documents/data_models.py](../src/documents/data_models.py) to see the pipeline's data contracts (`ConsumableDocument`, `DocumentMetadataOverrides`, `ConsumeFileSuccessResult`). These are not Django models — they are dataclasses for passing state between processing stages.
 4. Answer for yourself: What happens to a scanned invoice from the moment a file lands in the consume directory to the moment it appears in the UI with a correspondent and tags assigned?
 
@@ -30,6 +30,8 @@ Open [src/documents/tasks.py:124-200](../src/documents/tasks.py#L124-L200). The 
 ConsumerPreflightPlugin → AsnCheckPlugin → CollatePlugin → BarcodePlugin
 → AsnCheckPlugin (again) → WorkflowTriggerPlugin → ConsumerPlugin
 ```
+That is the list for a *new* document (lines ~146-154). When `input_doc.root_document_id` is set (uploading a new **version** of an existing document), the list is only `ConsumerPreflightPlugin → ConsumerPlugin`.
+
 Each plugin is an instance of `ConsumeTaskPlugin`. Read the base class at [src/documents/plugins/base.py](../src/documents/plugins/base.py). Note the `able_to_run` / `setup` / `run` / `cleanup` lifecycle — this is a Strategy pattern with a twist.
 
 **Step 2: The consumer (the heavy plugin)**
@@ -39,14 +41,13 @@ Open [src/documents/consumer.py:408-700](../src/documents/consumer.py#L408-L700)
 - Parser selection via registry
 - Text extraction / OCR
 - Thumbnail generation
-- `transaction.atomic()` save
-- Post-save: `document_consumption_finished` signal
+- `transaction.atomic()` block (lines ~586-767) that contains the DB save, the `document_consumption_finished` signal, **and** the file copies into the media dirs. Read the comment at ~668: a failed file write rolls back the DB work.
 
-Note line 572: the classifier is loaded inside the consumer rather than injected. The comment acknowledges this is a design compromise. This is what real code looks like.
+Note lines ~571-576: the classifier is loaded inside the consumer rather than injected. The comment acknowledges this is a design compromise. This is what real code looks like.
 
 **Step 3: Signal handlers**
 
-Open [src/documents/signals/handlers.py:80-200](../src/documents/signals/handlers.py#L80-L200). `add_inbox_tags`, `set_correspondent`, `set_document_type`, `set_tags` all run as signal receivers connected to `document_consumption_finished`. They run synchronously, in the Celery worker, after the document is saved.
+Open [src/documents/signals/handlers.py:80-200](../src/documents/signals/handlers.py#L80-L200). `add_inbox_tags`, `set_correspondent`, `set_document_type`, `set_tags` all run as signal receivers connected to `document_consumption_finished`. They run synchronously in the Celery worker, after `_store()` has inserted the row but still inside the consumer's open transaction, before the files are copied into place.
 
 **Step 4: The API that the frontend calls**
 
@@ -54,7 +55,7 @@ Open [src/documents/views.py:1-50](../src/documents/views.py#L1-L50) and [src/pa
 
 **Step 5: The Angular service**
 
-Open [src-ui/src/app/services/rest/document.service.ts](../src-ui/src/app/services/rest/document.service.ts) and [src-ui/src/app/services/rest/abstract-paperless-service.ts](../src-ui/src/app/services/rest/abstract-paperless-service.ts). The `AbstractPaperlessService` base provides `list`, `get`, `create`, `update`, `delete`, and a naive in-memory cache (`listAll` with `shareReplay`). Notice the cache is never invalidated across HTTP operations except by calling `clearCache()` — a fragility noted in module 02.
+Open [src-ui/src/app/services/rest/document.service.ts](../src-ui/src/app/services/rest/document.service.ts) and [src-ui/src/app/services/rest/abstract-paperless-service.ts](../src-ui/src/app/services/rest/abstract-paperless-service.ts). The `AbstractPaperlessService` base provides `list`, `get`, `create`, `update`, `delete`, and a naive in-memory cache (`listAll` with `shareReplay`). Notice the cache is invalidated only by `clearCache()`, which the base class calls at the start of `create`/`update`/`patch`/`delete` (lines ~145-162). Nothing invalidates it on time or on changes made in another tab or by another user, a fragility noted in module 02.
 
 **Step 6: WebSocket progress**
 
@@ -94,7 +95,7 @@ Pick one of these, difficulty increasing:
 1. Read [04-architecture-and-patterns/05-patterns-catalog.md](04-architecture-and-patterns/05-patterns-catalog.md). You don't need to understand every pattern — pick 3 that you see in the code you've already read and verify you can find them.
 
 2. Answer these questions honestly. If you can't answer one, that is your learning agenda for the full curriculum.
-   - Why does the `ConsumerPlugin` use `transaction.atomic()` only around the database save, not around the file copy operations that precede it? What failure mode does this create?
+   - The `ConsumerPlugin` wraps the DB save *and* the file copies into `ORIGINALS_DIR`/`ARCHIVE_DIR` in one `transaction.atomic()` block. Since the filesystem can't roll back, what is left behind when the archive write fails after the original was already copied? Why is that failure mode preferable to the alternative?
    - `PaperlessObjectPermissions` returns `True` (no owner → all users can access). What is the implicit security assumption? What breaks if that assumption is violated?
    - The `listAll()` cache in `AbstractPaperlessService` is per-service-instance. Since Angular services are singletons, this means the cache lives for the browser session. What happens when another tab modifies data?
 

@@ -8,7 +8,7 @@ Difficulty: Easy → Medium → Hard → Expert
 
 ## Ticket 1 — Easy: Add `file_size` to Document API Response
 
-**Background:** Users want to see the file size of a document in the document list. The file size is not currently stored in the database.
+**Background:** Users want to see the file size of a document in the document list. The file size is not currently stored in the database. It is computed on demand only by the per-document metadata endpoint (`get_filesize` → `original_size` in `src/documents/views.py`, ~lines 1324/1367), which is a useful reference implementation.
 
 **Requirement:** Add a `file_size` field to `DocumentSerializer` that returns the size of the original file in bytes. Return `null` if the file does not exist on disk.
 
@@ -52,7 +52,7 @@ Difficulty: Easy → Medium → Hard → Expert
 
 ## Ticket 3 — Medium: Limit API Requests by Rate
 
-**Background:** The API has no rate limiting. A user with valid credentials can make unlimited requests, creating a potential for abuse.
+**Background:** The document API has no general rate limiting. The only throttle configured is the `"login"` scope in `REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]` (`PAPERLESS_TOKEN_THROTTLE_RATE`, default `5/min`, `src/paperless/settings/__init__.py` ~line 164), so reuse that pattern. A user with valid credentials can make unlimited requests, creating a potential for abuse.
 
 **Requirement:** Apply DRF's built-in throttling to the `DocumentViewSet`. Non-admin users should be limited to 100 requests per minute.
 

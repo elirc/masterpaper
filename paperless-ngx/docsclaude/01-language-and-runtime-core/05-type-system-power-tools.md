@@ -12,7 +12,7 @@ TypeScript uses structural typing: two types are compatible if they have the sam
 
 The Angular data models use pure interfaces:
 
-[src-ui/src/app/data/object-with-permissions.ts](../src-ui/src/app/data/object-with-permissions.ts):
+[src-ui/src/app/data/object-with-permissions.ts](../../src-ui/src/app/data/object-with-permissions.ts):
 ```typescript
 export interface ObjectWithId {
   id?: number
@@ -31,7 +31,7 @@ export interface ObjectWithPermissions extends ObjectWithId {
 }
 ```
 
-`Document extends ObjectWithPermissions` in [src-ui/src/app/data/document.ts:115](../src-ui/src/app/data/document.ts#L115). Because TypeScript is structurally typed, any object with the right fields is assignable to `ObjectWithPermissions` — even without explicit inheritance.
+`Document extends ObjectWithPermissions` in [src-ui/src/app/data/document.ts:115](../../src-ui/src/app/data/document.ts#L115). Because TypeScript is structurally typed, any object with the right fields is assignable to `ObjectWithPermissions` — even without explicit inheritance.
 
 The `AbstractPaperlessService<T extends ObjectWithId>` constraint means the service can only be used with objects that have an `id` field. This is the minimum contract the service needs to build URLs like `/api/documents/{id}/`.
 
@@ -58,7 +58,7 @@ The `status` field is the "discriminant" — a literal type that narrows the uni
 
 In the Angular codebase, `PermissionType` uses template literal types as discriminated values:
 
-[src-ui/src/app/services/permissions.service.ts:12-34](../src-ui/src/app/services/permissions.service.ts#L12-L34):
+[src-ui/src/app/services/permissions.service.ts:12-34](../../src-ui/src/app/services/permissions.service.ts#L12-L34):
 ```typescript
 export enum PermissionType {
   Document = '%s_document',
@@ -75,7 +75,7 @@ These are string enums, not discriminated unions — the `%s` placeholder is for
 
 `AbstractPaperlessService<T extends ObjectWithId>` is a generic class:
 
-[src-ui/src/app/services/rest/abstract-paperless-service.ts:11](../src-ui/src/app/services/rest/abstract-paperless-service.ts#L11):
+[src-ui/src/app/services/rest/abstract-paperless-service.ts:11](../../src-ui/src/app/services/rest/abstract-paperless-service.ts#L11):
 ```typescript
 export abstract class AbstractPaperlessService<T extends ObjectWithId> {
   ...
@@ -156,7 +156,7 @@ In the Angular context, RxJS makes heavy use of conditional inference — `map`,
 
 ## The `Document` Interface and Python Mirror
 
-Compare the TypeScript interface at [src-ui/src/app/data/document.ts:115-170](../src-ui/src/app/data/document.ts#L115-L170) with the Django model at [src/documents/models.py:157-300](../src/documents/models.py#L157-L300).
+Compare the TypeScript interface at [src-ui/src/app/data/document.ts:115-170](../../src-ui/src/app/data/document.ts#L115-L170) with the Django model at [src/documents/models.py:157-300](../../src/documents/models.py#L157-L300).
 
 Key differences:
 - `tags?: number[]` in TypeScript vs. `ManyToManyField(Tag)` in Django — the frontend sees IDs, not full objects. This is a serialization boundary choice.
@@ -186,9 +186,9 @@ This divergence is inevitable in a full-stack app with a serialization boundary.
 
 ## Drills
 
-1. Open [src-ui/src/app/services/permissions.service.ts:48-56](../src-ui/src/app/services/permissions.service.ts#L48-L56). The `currentUserCan` method uses `this.currentUser?.is_superuser` — the `?.` optional chaining. What happens if `this.currentUser` is `undefined`? Is this a bug or intentional? What should happen before `currentUserCan` is called?
+1. Open [src-ui/src/app/services/permissions.service.ts:48-56](../../src-ui/src/app/services/permissions.service.ts#L48-L56). The `currentUserCan` method uses `this.currentUser?.is_superuser` — the `?.` optional chaining. What happens if `this.currentUser` is `undefined`? Is this a bug or intentional? What should happen before `currentUserCan` is called?
 
-2. In [src-ui/src/app/data/document.ts:115-170](../src-ui/src/app/data/document.ts#L115-L170), the `Document` interface has `tags?: number[]`. Write a TypeScript function `getTagNames(doc: Document, tags: Tag[]): string[]` using only the types in the interface. How does TypeScript's type system guide you to handle the case where `doc.tags` is undefined?
+2. In [src-ui/src/app/data/document.ts:115-170](../../src-ui/src/app/data/document.ts#L115-L170), the `Document` interface has `tags?: number[]`. Write a TypeScript function `getTagNames(doc: Document, tags: Tag[]): string[]` using only the types in the interface. How does TypeScript's type system guide you to handle the case where `doc.tags` is undefined?
 
 3. The `AbstractPaperlessService.listAll()` returns `Observable<Results<T>>` and uses `shareReplay`. Write the TypeScript type for `shareReplay`'s return type in terms of the input observable type. (Hint: RxJS operators are generics themselves.)
 

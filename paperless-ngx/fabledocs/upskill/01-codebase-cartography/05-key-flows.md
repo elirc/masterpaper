@@ -178,12 +178,14 @@ Why this flow matters: user-configurable HTTP calls from your server = SSRF terr
 Open these files first:
 - [handlers.py#L854-L973](../../../src/documents/signals/handlers.py#L854-L973) — `run_workflows` engine
 - [workflows/actions.py#L190-L275](../../../src/documents/workflows/actions.py#L190-L275) — webhook action assembly
-- [workflows/webhooks.py](../../../src/documents/workflows/webhooks.py) — **read all 139 lines**
+- [workflows/webhooks.py](../../../src/documents/workflows/webhooks.py) — **read all 138 lines**
 - [paperless/network.py](../../../src/paperless/network.py) — `is_public_ip`, `resolve_hostname_ips`, `validate_outbound_http_url`
 
-Trace: document event fires trigger → `run_workflows` matches document against trigger filters ([matching.py#L642](../../../src/documents/matching.py#L642-L709)) → actions run in explicit order (`order`, `pk` — [handlers.py#L918](../../../src/documents/signals/handlers.py#L916-L961)) → webhook action enqueues `send_webhook` Celery task → task validates scheme/port ([webhooks.py#L86-L92](../../../src/documents/workflows/webhooks.py#L86-L95)) → custom `WebhookTransport` resolves DNS **once**, rejects private IPs, then connects to the vetted IP while preserving Host header and SNI ([webhooks.py#L32-L68](../../../src/documents/workflows/webhooks.py#L32-L68)) → retries with backoff on HTTP status errors (L71-L75), `follow_redirects=False` (L124).
+Trace: document event fires trigger → `run_workflows` matches document against trigger filters ([matching.py#L642](../../../src/documents/matching.py#L642-L709)) → actions run in explicit order (`order`, `pk` — [handlers.py#L918](../../../src/documents/signals/handlers.py#L916-L961)) → webhook action enqueues `send_webhook` Celery task → task validates scheme/port ([webhooks.py#L86-L92](../../../src/documents/workflows/webhooks.py#L86-L95)) → custom `WebhookTransport` resolves DNS **once**, rejects private IPs *when `allow_internal` is false* (L43-L48), then connects to the vetted IP while preserving Host header and SNI ([webhooks.py#L32-L68](../../../src/documents/workflows/webhooks.py#L32-L68)) → retries with backoff on HTTP status errors (L71-L75), `follow_redirects=False` (L124).
 
 Why each piece exists: resolving then connecting-by-IP defeats **DNS rebinding** (attacker's DNS answers public IP for the check, private IP for the connect); no-redirects defeats redirect-based SSRF; Host/SNI preservation keeps TLS and virtual hosting working despite connecting by IP.
+
+Caveat (verified 2026-10-06): the private-IP block is **opt-in**. `WEBHOOKS_ALLOW_INTERNAL_REQUESTS` defaults to `"true"` ([settings/__init__.py#L1158-L1161](../../../src/paperless/settings/__init__.py#L1158-L1161)), so a default install will POST to `localhost`, RFC1918 or cloud-metadata addresses. Scheme allowlist (default `http,https`), optional port allowlist, DNS pinning, no-redirects and the 5s timeout always apply. Anyone who can create a workflow can aim it inward unless the operator sets the env var to `false`.
 
 Juniors miss: the vulnerability exists at all ("it's just an HTTP POST").
 

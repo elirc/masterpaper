@@ -31,7 +31,9 @@ Pick any two. For each:
 
 [03-transactions-and-audit.md](03-transactions-and-audit.md) describes two design questions about the consumer's transaction scope.
 
-Scenario: A document is consumed. The `transaction.atomic()` block completes successfully. Before the file move, the Celery worker process is killed (SIGKILL).
+> **Status 2026-10-06:** in this snapshot the initial file copy happens *inside* the consumer's `atomic()` block (see the corrected section in 03-transactions-and-audit.md). Read the first scenario as "the worker is killed after the original was written into `ORIGINALS_DIR` but before COMMIT". The second scenario still applies as written to later renames done by `update_filename_and_move_files`.
+
+Scenario: A document is consumed. Inside the `transaction.atomic()` block the original file has already been copied into place. Before COMMIT, the Celery worker process is killed (SIGKILL).
 
 1. What is the state of the database?
 2. What is the state of the file system?
@@ -43,7 +45,7 @@ Now consider the opposite: the file move succeeds, but the process is killed bef
 5. What is the state now?
 6. Does the sanity checker detect this specific case?
 
-**Rubric:** A strong answer correctly identifies all four states (committed DB row, file not moved; file moved, no DB update). It identifies the sanity checker as the detection mechanism and explains what the checker looks for (checksum vs. file path verification). It acknowledges that automatic repair is not implemented — only reporting.
+**Rubric:** A strong answer correctly identifies both inconsistent states (no DB row but the file is on disk, an orphan; and the file moved on disk but the DB still has the old `filename`). It identifies the sanity checker as the detection mechanism and explains what the checker looks for (checksum vs. file path verification). It acknowledges that automatic repair is not implemented — only reporting.
 
 ---
 
@@ -59,7 +61,7 @@ Design a caching strategy:
 2. What events should invalidate the cache?
 3. Should you use the `default` cache or `read-cache`? Why?
 4. What TTL? What are the trade-offs of short vs. long TTL?
-5. Write a `get_preview_cache_key(document_id: int) -> str` function and a `clear_preview_cache(document_id: int) -> None` function that fits the pattern in [src/documents/caching.py](../src/documents/caching.py).
+5. Write a `get_preview_cache_key(document_id: int) -> str` function and a `clear_preview_cache(document_id: int) -> None` function that fits the pattern in [src/documents/caching.py](../../src/documents/caching.py).
 
 **Rubric:** A strong answer uses the document's `checksum` or `modified` timestamp in the cache key (or verifies the checksum on read). It identifies `document.save()` as the invalidation trigger and explains where `clear_preview_cache` should be called (in the `clear_document_caches` function). It chooses the `default` cache for document-level data (separate from query-level cachalot) and justifies the TTL choice.
 
@@ -67,7 +69,7 @@ Design a caching strategy:
 
 ## Exercise 4.5 — Pattern Identification
 
-Read the `run_workflows` function in [src/documents/signals/handlers.py:854-998](../src/documents/signals/handlers.py#L854-L998).
+Read the `run_workflows` function in [src/documents/signals/handlers.py:854-998](../../src/documents/signals/handlers.py#L854-L998).
 
 1. The function has two distinct code paths controlled by `use_overrides = overrides is not None`. Name the design pattern this implements and explain why having two code paths in one function is justified (or not) here.
 

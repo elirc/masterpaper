@@ -8,7 +8,7 @@
 | Serializer | [`PostDocumentSerializer`](../../../src/documents/serialisers.py#L2088-L2178) | file type, field ids, custom field values. |
 | View/action | [`PostDocumentView`](../../../src/documents/views.py#L3098-L3102) | permission before side effects. |
 | Model | tag nesting validation in [`Tag.clean`](../../../src/documents/models.py#L120-L138) | durable invariants. |
-| Settings/helper | webhook URL policy in `src/paperless/settings/__init__.py:1151-1159` plus serializer URL validation in [`serialisers.py`](../../../src/documents/serialisers.py#L3023-L3030) | external request safety. |
+| Settings/helper | webhook URL policy in `src/paperless/settings/__init__.py:1148-1161` (enforced at send time by `WebhookTransport` in `src/documents/workflows/webhooks.py`) plus serializer URL validation in [`serialisers.py`](../../../src/documents/serialisers.py#L3023-L3030) | external request safety. |
 
 ## Authentication
 

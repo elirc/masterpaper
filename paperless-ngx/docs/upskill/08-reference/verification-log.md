@@ -3,6 +3,8 @@
 Date: 2026-05-18  
 Repository: `c:\Users\Owner\Desktop\masterpaper\paperless-ngx`
 
+> Status 2026-10-06: the repo now lives at `Desktop\claiufe\masterpaper\paperless-ngx` and is captured in a single local snapshot commit ("Back up Desktop workspace snapshot"); the `git status` results below describe the earlier checkout. A static re-check against that commit (paperless-ngx 2.20.15, Django ~5.2, Python >=3.11, Angular ~21.2, pnpm 10, Node 24.x in CI) found every `#Lx-Ly` anchor in this tree within file bounds. Corrected: `README.md#L25-L28` -> `#L20-L24` (product description), webhook settings range `1151-1159` -> `1148-1161`, and webhook SSRF guidance now points at the runtime guard in `src/documents/workflows/webhooks.py` (serializer validation is syntax-only; the private-IP block is opt-in). Added a document-dedupe TOCTOU row to the risk register and confirmed `ProcessedMail` has no DB unique constraint.
+
 ## Commands Run
 
 | Command | Result |

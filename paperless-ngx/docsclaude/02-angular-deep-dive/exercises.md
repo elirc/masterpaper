@@ -142,7 +142,7 @@ The document detail has a form with a `tags` control. The user adds three tags. 
 
 ### Exercise 2.8 — Open-Ended: Design a Refactor
 
-The `AbstractPaperlessService.listAll()` cache has no TTL. Read [src-ui/src/app/services/rest/abstract-paperless-service.ts:79-96](../src-ui/src/app/services/rest/abstract-paperless-service.ts#L79-L96).
+The `AbstractPaperlessService.listAll()` cache has no TTL. Read [src-ui/src/app/services/rest/abstract-paperless-service.ts:79-96](../../src-ui/src/app/services/rest/abstract-paperless-service.ts#L79-L96).
 
 Propose a TTL-based cache implementation. Your proposal should:
 1. Specify the cache lifetime (seconds) — justify your choice
@@ -158,7 +158,7 @@ Propose a TTL-based cache implementation. Your proposal should:
 
 ### Exercise 2.9 — Read the WebSocket Service
 
-Open [src-ui/src/app/services/websocket-status.service.ts](../src-ui/src/app/services/websocket-status.service.ts). Read all of it (approximately 200 lines).
+Open [src-ui/src/app/services/websocket-status.service.ts](../../src-ui/src/app/services/websocket-status.service.ts). Read all of it (approximately 200 lines).
 
 Answer:
 1. How is the WebSocket URL determined? Is it configurable?

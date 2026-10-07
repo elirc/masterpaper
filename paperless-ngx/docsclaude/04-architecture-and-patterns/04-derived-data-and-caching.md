@@ -21,7 +21,7 @@ The paperless-ngx data model mixes stored and derived values on the `Document` m
 **Derived and stored (computed once, written to DB):**
 - `content_length` — a `GeneratedField` in PostgreSQL, maintained by the database engine:
 
-[src/documents/models.py](../src/documents/models.py) — `GeneratedField(expression=Length("content"), ...)` means the database recalculates this whenever `content` changes. No application code manages it. It's always consistent with `content` at no extra query cost.
+[src/documents/models.py](../../src/documents/models.py) — `GeneratedField(expression=Length("content"), ...)` means the database recalculates this whenever `content` changes. No application code manages it. It's always consistent with `content` at no extra query cost.
 
 The distinction matters: if you need `content_length` in a filter or sort, a `GeneratedField` outperforms application-level annotation because it's indexed on the column.
 
@@ -44,12 +44,12 @@ cache.get("doc_5_suggest")
 
 Used for: `StoredLRUCache` (stem cache for NLTK text processing), cachalot ORM query cache.
 
-[src/documents/caching.py:50](../src/documents/caching.py#L50):
+[src/documents/caching.py:50](../../src/documents/caching.py#L50):
 ```python
 read_cache = caches["read-cache"]
 ```
 
-[src/paperless/settings/__init__.py:736-740](../src/paperless/settings/__init__.py#L736-L740):
+[src/paperless/settings/__init__.py:736-740](../../src/paperless/settings/__init__.py#L736-L740):
 ```python
 "read-cache": {
     "BACKEND": _CACHE_BACKEND,
@@ -64,7 +64,7 @@ The two caches can be pointed at different Redis instances (or the same, with ke
 
 ## The LRUCache and StoredLRUCache
 
-[src/documents/caching.py:53-123](../src/documents/caching.py#L53-L123):
+[src/documents/caching.py:53-123](../../src/documents/caching.py#L53-L123):
 
 `LRUCache` is a straightforward in-process LRU using Python's `OrderedDict`. `move_to_end` on get makes the accessed item the most-recently-used; `popitem(last=False)` evicts the least-recently-used on overflow.
 
@@ -85,7 +85,7 @@ The stem cache key is versioned: `f"stem_cache_v{self.FORMAT_VERSION}"`. When th
 
 The suggestion cache is the most sophisticated cache in the codebase. A document's suggestions (predicted correspondent, document type, tags) are valid only when the classifier that produced them matches the classifier currently in use.
 
-[src/documents/caching.py:132-160](../src/documents/caching.py#L132-L160):
+[src/documents/caching.py:132-160](../../src/documents/caching.py#L132-L160):
 
 ```python
 cache_hits = cache.get_many([CLASSIFIER_VERSION_KEY, CLASSIFIER_HASH_KEY, doc_key])
@@ -111,7 +111,7 @@ Three checks must all pass:
 
 `SuggestionCacheData` stores the classifier version and hash alongside the suggestions:
 
-[src/documents/caching.py:34-39](../src/documents/caching.py#L34-L39):
+[src/documents/caching.py:34-39](../../src/documents/caching.py#L34-L39):
 ```python
 @dataclass(frozen=True)
 class SuggestionCacheData:
@@ -124,7 +124,7 @@ When a new classifier is trained (either format version bump or content change),
 
 **LLM suggestions use the same cache key with a different invalidation strategy:**
 
-[src/documents/caching.py:200-233](../src/documents/caching.py#L200-L233) — `LLM_CACHE_CLASSIFIER_VERSION = 1000` is a sentinel that distinguishes LLM-generated from ML-generated suggestions. The `classifier_hash` field stores the backend identifier (`"openai-like:gpt-4"`) instead of a content hash. Cache invalidation happens on document save via the signal handler.
+[src/documents/caching.py:200-233](../../src/documents/caching.py#L200-L233) — `LLM_CACHE_CLASSIFIER_VERSION = 1000` is a sentinel that distinguishes LLM-generated from ML-generated suggestions. The `classifier_hash` field stores the backend identifier (`"openai-like:gpt-4"`) instead of a content hash. Cache invalidation happens on document save via the signal handler.
 
 ---
 
@@ -132,7 +132,7 @@ When a new classifier is trained (either format version bump or content change),
 
 Document metadata (embedded metadata read from the file) is expensive to recompute — it requires re-reading and parsing the file. The metadata cache stores the result keyed by document ID, but validates it against the current file checksum:
 
-[src/documents/caching.py:256-290](../src/documents/caching.py#L256-L290):
+[src/documents/caching.py:256-290](../../src/documents/caching.py#L256-L290):
 
 ```python
 doc = Document.objects.only("pk", "checksum", "archive_checksum", "archive_filename").get(pk=document_id)
@@ -154,7 +154,7 @@ The cache hit does one DB query to verify the checksums. If the document's file 
 
 ## Cache Invalidation: The `clear_document_caches` Function
 
-[src/documents/caching.py:336-346](../src/documents/caching.py#L336-L346):
+[src/documents/caching.py:336-346](../../src/documents/caching.py#L336-L346):
 ```python
 def clear_document_caches(document_id: int) -> None:
     cache.delete_many([
@@ -176,7 +176,7 @@ This is called in two places:
 
 Cachalot (when `PAPERLESS_DB_READ_CACHE_ENABLED=true`) intercepts Django ORM queries and caches them in the `read-cache` Redis cache. It uses custom key generators:
 
-[src/paperless/settings/__init__.py:701-702](../src/paperless/settings/__init__.py#L701-L702):
+[src/paperless/settings/__init__.py:701-702](../../src/paperless/settings/__init__.py#L701-L702):
 ```python
 "CACHALOT_QUERY_KEYGEN": "paperless.db_cache.custom_get_query_cache_key",
 "CACHALOT_TABLE_KEYGEN": "paperless.db_cache.custom_get_table_cache_key",
@@ -192,7 +192,7 @@ Cachalot is disabled by default (`PAPERLESS_DB_READ_CACHE_ENABLED=no`) precisely
 
 The trained classifier is stored on disk as a pickle file. Pickle loading executes arbitrary Python objects — a tampered pickle file is code execution.
 
-[src/documents/classifier.py:136-141](../src/documents/classifier.py#L136-L141) and [src/documents/classifier.py:143-154](../src/documents/classifier.py#L143-L154):
+[src/documents/classifier.py:136-141](../../src/documents/classifier.py#L136-L141) and [src/documents/classifier.py:143-154](../../src/documents/classifier.py#L143-L154):
 
 ```python
 @staticmethod
@@ -234,8 +234,8 @@ This is the same defense-in-depth pattern used for Celery task payloads (signed-
 
 2. `MetadataCacheData` and `SuggestionCacheData` are `frozen=True` dataclasses. What does `frozen=True` prevent, and why is that property specifically valuable for objects stored in a shared cache?
 
-3. Trace `set_metadata_cache` in [src/documents/caching.py:293-313](../src/documents/caching.py#L293-L313). What triggers a cache miss that falls through to disk I/O? Under what conditions does the metadata cache stay warm indefinitely?
+3. Trace `set_metadata_cache` in [src/documents/caching.py:293-313](../../src/documents/caching.py#L293-L313). What triggers a cache miss that falls through to disk I/O? Under what conditions does the metadata cache stay warm indefinitely?
 
 4. The `StoredLRUCache.load()` method clears `self._data` if the pickle load fails. What is the failure mode if two workers: Worker A loads the cache (10,000 entries), Worker B retrains and saves a new stem cache, Worker A processes 500 more words and calls `save()`. What is the state in Redis after Worker A's save?
 
-5. Find where `CLASSIFIER_VERSION_KEY`, `CLASSIFIER_HASH_KEY`, and `CLASSIFIER_MODIFIED_KEY` are set in [src/documents/classifier.py](../src/documents/classifier.py). What event triggers their update? How long after a retrain does it take for a suggestion cache hit to become invalid?
+5. Find where `CLASSIFIER_VERSION_KEY`, `CLASSIFIER_HASH_KEY`, and `CLASSIFIER_MODIFIED_KEY` are set in [src/documents/classifier.py](../../src/documents/classifier.py). What event triggers their update? How long after a retrain does it take for a suggestion cache hit to become invalid?

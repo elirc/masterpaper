@@ -29,7 +29,7 @@ Each control has a `value` (the current typed value), a `dirty` flag (has it cha
 
 ## Document Detail: Form Initialization
 
-[src-ui/src/app/components/document-detail/document-detail.component.ts:156-160](../src-ui/src/app/components/document-detail/document-detail.component.ts#L156-L160) shows a large component. The form is initialized in `ngOnInit`, after the document is loaded from the API:
+[src-ui/src/app/components/document-detail/document-detail.component.ts:156-160](../../src-ui/src/app/components/document-detail/document-detail.component.ts#L156-L160) shows a large component. The form is initialized in `ngOnInit`, after the document is loaded from the API:
 
 ```typescript
 // Approximate structure — from reading the imports
@@ -147,7 +147,7 @@ The form-level validation is "client-side only" — the server also validates in
 
 ## Drills
 
-1. Open [src-ui/src/app/components/document-detail/document-detail.component.ts](../src-ui/src/app/components/document-detail/document-detail.component.ts). Find where the `FormGroup` is initialized. How many `FormControl` fields does it have? Are any of them `FormArray`?
+1. Open [src-ui/src/app/components/document-detail/document-detail.component.ts](../../src-ui/src/app/components/document-detail/document-detail.component.ts). Find where the `FormGroup` is initialized. How many `FormControl` fields does it have? Are any of them `FormArray`?
 
 2. Find the `dirtyCheck` usage. What is the "store" observable it compares against? When does the stored state update (i.e., when does "clean" reset)?
 

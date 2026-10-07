@@ -8,7 +8,7 @@ This file is about the senior judgment call of where state belongs. The document
 
 ## The Document List: Five Types of State
 
-Open [src-ui/src/app/services/document-list-view.service.ts](../src-ui/src/app/services/document-list-view.service.ts). The service manages:
+Open [src-ui/src/app/services/document-list-view.service.ts](../../src-ui/src/app/services/document-list-view.service.ts). The service manages:
 
 1. **Filter rules** — which documents to show (e.g., `has:tag:1, correspondent:5`)
 2. **Sort field and direction** — how to order them
@@ -36,7 +36,7 @@ Filter rules are encoded in URL query parameters so that users can bookmark and 
 /documents?correspondent_id__id__in=1,2&tags__id__all=5
 ```
 
-[src-ui/src/app/utils/query-params.ts](../src-ui/src/app/utils/query-params.ts) converts `FilterRule[]` objects to/from these query parameters. The document list component subscribes to `ActivatedRoute.queryParamMap` to detect URL changes and update the service state accordingly.
+[src-ui/src/app/utils/query-params.ts](../../src-ui/src/app/utils/query-params.ts) converts `FilterRule[]` objects to/from these query parameters. The document list component subscribes to `ActivatedRoute.queryParamMap` to detect URL changes and update the service state accordingly.
 
 This creates a two-way binding between the URL and the service state — changing filters updates the URL, and navigating to a URL sets the filters. Implementing this correctly requires breaking the feedback loop: when the URL changes due to a programmatic `router.navigate()` (triggered by a filter change), you must not re-react to that URL change as if it were a new user navigation.
 
@@ -72,7 +72,7 @@ This is a significant design decision: the service keeps all view states in memo
 
 ## Derived State: selectionData
 
-[src-ui/src/app/services/document-list-view.service.ts](../src-ui/src/app/services/document-list-view.service.ts) has a `selectionData` field. This is the selection data (counts of tags, correspondents, etc. for the selected documents) fetched from the API for the bulk editor. It's "derived" in the sense that it's derived from the selection, but it lives separately because fetching it requires an API call.
+[src-ui/src/app/services/document-list-view.service.ts](../../src-ui/src/app/services/document-list-view.service.ts) has a `selectionData` field. This is the selection data (counts of tags, correspondents, etc. for the selected documents) fetched from the API for the bulk editor. It's "derived" in the sense that it's derived from the selection, but it lives separately because fetching it requires an API call.
 
 This is a common tension: derived state that requires async computation. The clean options:
 1. Recompute synchronously when inputs change (only for pure transformations)
@@ -110,7 +110,7 @@ The `RESTORABLE_LIST_VIEW_STATE_KEYS` array controls which fields survive view s
 
 ## Drills
 
-1. Open [src-ui/src/app/utils/query-params.ts](../src-ui/src/app/utils/query-params.ts). Find `queryParamsFromFilterRules`. Trace how a `FilterRule` with `rule_type: FILTER_CORRESPONDENT` and `value: 5` becomes a URL query parameter. What is the final query param key and value?
+1. Open [src-ui/src/app/utils/query-params.ts](../../src-ui/src/app/utils/query-params.ts). Find `queryParamsFromFilterRules`. Trace how a `FilterRule` with `rule_type: FILTER_CORRESPONDENT` and `value: 5` becomes a URL query parameter. What is the final query param key and value?
 
 2. What happens if the user bookmarks a URL with filter rules and then opens it in a new session? Trace through the `DocumentListViewService` initialization, the URL parsing, and the data fetch.
 

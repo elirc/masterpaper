@@ -18,7 +18,7 @@ WorkflowRun — execution ledger (dedupe for scheduled triggers)
 PaperlessTask — DB mirror of Celery task state
 ```
 
-Key fields and constraints, all in [models.py](../../../src/documents/models.py): checksum (L216, **not unique** — duplicate handling is procedural); `archive_serial_number` unique+indexed (L297-L310); `filename`/`archive_filename` unique (L264-L282); versioning pair `root_document`/`version_index` with a **conditional UniqueConstraint** (L341-L350); `content_length` as a **DB-generated column** (L198-L205) so statistics don't scan text; `created` is a `DateField` while `added`/`modified` are datetimes (L244-L262) — a subtle asymmetry that bites date-range queries.
+Key fields and constraints, all in [models.py](../../../src/documents/models.py): checksum (L216, **not unique** — it was unique until migration `0005_alter_document_checksum_unique.py` dropped the constraint; duplicate handling is now procedural); `archive_serial_number` unique+indexed (L297-L310); `filename`/`archive_filename` unique (L264-L282); versioning pair `root_document`/`version_index` with a **conditional UniqueConstraint** (L341-L350); `content_length` as a **DB-generated column** (L198-L205) so statistics don't scan text; `created` is a `DateField` while `added`/`modified` are datetimes (L244-L262) — a subtle asymmetry that bites date-range queries.
 
 ## Transaction boundaries (the part interviews probe)
 
@@ -32,7 +32,7 @@ Postgres (truth) + filesystem (bytes) + Tantivy (search) must agree. Mechanisms:
 
 ## Migrations
 
-[documents/migrations/](../../../src/documents/migrations) is long-lived (100+ files) — this project has migrated real users for years, including engine swaps (Whoosh→Tantivy) and the soft-delete retrofit. How to change schema safely here:
+[documents/migrations/](../../../src/documents/migrations) is long-lived but squashed — 20 migrations (`0001_squashed`, `0002_squashed`, then `0003`–`0020`) — and this project has migrated real users for years, including engine swaps (Whoosh→Tantivy) and the soft-delete retrofit. How to change schema safely here:
 
 1. Change [models.py](../../../src/documents/models.py) → `uv run python src/manage.py makemigrations` (__inferred__).
 2. For data backfills, write a separate data migration; keep schema and data steps distinct so failures are resumable.

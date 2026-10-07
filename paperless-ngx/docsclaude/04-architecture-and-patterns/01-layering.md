@@ -118,7 +118,7 @@ For this codebase's scale (personal/small-team), this is acceptable. For a multi
 
 ## Drills
 
-1. Open [src/documents/consumer.py:19](../src/documents/consumer.py#L19). The import `from rest_framework.reverse import reverse` is a layer violation. Find where `reverse` is used in `consumer.py`. Could you replace it with a simple string format? What are the trade-offs?
+1. Open [src/documents/consumer.py:19](../../src/documents/consumer.py#L19). The import `from rest_framework.reverse import reverse` is a layer violation. Find where `reverse` is used in `consumer.py`. Could you replace it with a simple string format? What are the trade-offs?
 
 2. Find a serializer `create()` or `update()` method that does more than call `super()` and `instance.save()`. What business logic is embedded in it? Could it be moved to a signal handler or a standalone function?
 

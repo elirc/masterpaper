@@ -31,14 +31,14 @@ The DRF `DjangoModelPermissions` class enforces these: a user without `add_docum
 
 For each document, additional users and groups can be granted view or change permission. This is stored in `UserObjectPermission` and `GroupObjectPermission` tables (separate from the document table).
 
-[src/documents/permissions.py:93-165](../src/documents/permissions.py#L93-L165) shows `set_permissions_for_object`. It handles:
+[src/documents/permissions.py:93-165](../../src/documents/permissions.py#L93-L165) shows `set_permissions_for_object`. It handles:
 - Adding view and change permissions for users
 - Granting view when change is assigned (change implies view)
 - Removing permissions for users not in the new list (unless `merge=True`)
 
 ### Layer 3: Ownership
 
-`ModelWithOwner` adds `owner = ForeignKey(User, null=True)`. Documents and metadata objects have an owner. The `PaperlessObjectPermissions` class in [src/documents/permissions.py:28-51](../src/documents/permissions.py#L28-L51):
+`ModelWithOwner` adds `owner = ForeignKey(User, null=True)`. Documents and metadata objects have an owner. The `PaperlessObjectPermissions` class in [src/documents/permissions.py:28-51](../../src/documents/permissions.py#L28-L51):
 
 ```python
 class PaperlessObjectPermissions(DjangoObjectPermissions):
@@ -107,7 +107,7 @@ User B cannot see, modify, or delete User A's document.
 
 ## The `has_global_statistics_permission` Pattern
 
-[src/documents/permissions.py:59-65](../src/documents/permissions.py#L59-L65):
+[src/documents/permissions.py:59-65](../../src/documents/permissions.py#L59-L65):
 
 ```python
 def has_global_statistics_permission(user: User | None) -> bool:
@@ -138,9 +138,9 @@ The `getattr(user, "is_superuser", False)` pattern (rather than `user.is_superus
 
 ## Drills
 
-1. Open [src/documents/permissions.py](../src/documents/permissions.py). The `PaperlessObjectPermissions.has_object_permission` returns `True` when `obj.owner is None`. Is this safe? Describe a scenario where this could be abused in a multi-user installation.
+1. Open [src/documents/permissions.py](../../src/documents/permissions.py). The `PaperlessObjectPermissions.has_object_permission` returns `True` when `obj.owner is None`. Is this safe? Describe a scenario where this could be abused in a multi-user installation.
 
-2. Find `get_objects_for_user_owner_aware` in [src/documents/permissions.py](../src/documents/permissions.py). How is it different from django-guardian's built-in `get_objects_for_user`? What does "owner aware" add?
+2. Find `get_objects_for_user_owner_aware` in [src/documents/permissions.py](../../src/documents/permissions.py). How is it different from django-guardian's built-in `get_objects_for_user`? What does "owner aware" add?
 
 3. The bulk edit endpoint (`POST /api/bulk_edit/`) accepts a list of document IDs. Trace through the view to find where it verifies that the current user has permission to modify each document in the list. If this check is missing, what attack does it enable?
 

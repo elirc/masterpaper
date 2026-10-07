@@ -72,7 +72,7 @@ The `docker-compose.yml` in the repo root runs the full stack including Redis an
 
 Based on reading the codebase, areas that tend to welcome contributions:
 
-1. **Test coverage improvements:** The audit log code paths are untested. Adding tests for `AUDIT_LOG_ENABLED=True` behavior is a contained, well-defined contribution.
+1. **Test coverage improvements:** The audit log code paths are thinly tested and excluded from the coverage report (`exclude_also` in `pyproject.toml`). A few `@override_settings(AUDIT_LOG_ENABLED=True)` tests already exist in `test_consumer.py` and `test_api_bulk_edit.py`. Extending them to other audited models (`Tag`, `Note`, `CustomFieldInstance`) is a contained, well-defined contribution.
 
 2. **Validation gaps:** The codebase documents (in Module 04) things it doesn't validate. Implementing file size validation in the consumer is a small, well-scoped change.
 

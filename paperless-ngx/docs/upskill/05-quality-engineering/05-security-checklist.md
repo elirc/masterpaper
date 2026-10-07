@@ -9,7 +9,7 @@
 | Websocket leakage | Event includes permission data and consumer filters. | [`helpers.py`](../../../src/documents/plugins/helpers.py#L30-L45), [`consumers.py`](../../../src/paperless/consumers.py#L46-L62) |
 | File uploads | MIME validated; paths sanitized; size/memory considered. | [`serialisers.py`](../../../src/documents/serialisers.py#L2160-L2178), [`views.py`](../../../src/documents/views.py#L3119-L3123) |
 | Public links | Slug treated as bearer credential; expiration checked. | [`SharedLinkView`](../../../src/documents/views.py#L4410-L4465) |
-| SSRF/webhooks | URL validator and allowed settings applied. | [`serialisers.py`](../../../src/documents/serialisers.py#L3028-L3030), `src/paperless/settings/__init__.py:1151-1159` |
+| SSRF/webhooks | URL validator and allowed settings applied; new outbound calls reuse `validate_outbound_http_url`/`WebhookTransport` (DNS pinning, no redirects, timeout). Note internal targets are allowed by default (`WEBHOOKS_ALLOW_INTERNAL_REQUESTS=true`). | [`serialisers.py`](../../../src/documents/serialisers.py#L3028-L3030), [`webhooks.py`](../../../src/documents/workflows/webhooks.py#L15-L138), `src/paperless/settings/__init__.py:1148-1161` |
 | CSRF/CORS | trusted origins and CORS configured deliberately. | `src/paperless/settings/__init__.py:413-430` |
 | Secrets | mail passwords/tokens not logged. | [`MailAccount`](../../../src/paperless_mail/models.py#L43-L80) |
 | Celery serialization | signed-pickle HMAC depends on secret key and broker isolation. | [`paperless/celery.py`](../../../src/paperless/celery.py#L13-L55) |

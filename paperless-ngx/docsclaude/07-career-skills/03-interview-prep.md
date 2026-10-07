@@ -202,13 +202,13 @@ Strong answer: Both use Redis but with different key prefixes and (optionally) d
 
 **Q31:** What is the "fail-closed" design principle? Give two examples from this codebase.
 
-Strong answer: Fail-closed means the default on unexpected input is rejection, not acceptance. Examples: (1) unknown MIME type → `UNSUPPORTED_TYPE` error (don't process unknown files); (2) duplicate checksum → `DOCUMENT_ALREADY_EXISTS` rejection (don't create silent duplicates); (3) workflow template error → log and skip, use original value (don't crash the pipeline for one bad template). Reference: Module 04.
+Strong answer: Fail-closed means the default on unexpected input is rejection, not acceptance. Examples: (1) unknown MIME type → `UNSUPPORTED_TYPE` error (don't process unknown files); (2) duplicate checksum → `DOCUMENT_ALREADY_EXISTS` rejection, but only when `PAPERLESS_CONSUMER_DELETE_DUPLICATES` is enabled. The default is off, which makes this a good counter-example of a fail-*open* default, so a top answer points that out; (3) workflow template error → log and skip, use original value (don't crash the pipeline for one bad template). Reference: Module 04.
 
 ---
 
 **Q32:** What is the sanity checker and why does it exist?
 
-Strong answer: The sanity checker detects inconsistencies between the database and the file system. It exists because file operations (file moves) happen outside the database transaction — if the server crashes between the transaction commit and the file move, the DB has a record pointing at the wrong file path. The sanity checker is the compensating mechanism: it periodically checks that every DB record has a corresponding file and every file has a DB record. Reference: Module 04.
+Strong answer: The sanity checker detects inconsistencies between the database and the file system. It exists because the filesystem is not transactional. The consumer copies files *inside* its `transaction.atomic()` block, so a rollback can leave orphan files with no row. Later renames by `update_filename_and_move_files` only log on failure, which can leave a row pointing at the wrong path. The sanity checker is the compensating mechanism: it periodically checks that every DB record has a corresponding file and every file has a DB record. Reference: Module 04.
 
 ---
 

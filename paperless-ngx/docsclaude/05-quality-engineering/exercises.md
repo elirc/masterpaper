@@ -39,10 +39,12 @@ Use `django_assert_num_queries(5)` to enforce the count. If the test fails with 
 
 ## Exercise 5.3 — Audit Log Test
 
-The `AUDIT_LOG_ENABLED` feature is untested in the normal test suite. Write the test setup needed to verify that creating a document via the API writes an audit log entry.
+> **Status 2026-10-06:** the premise below is stale. `AUDIT_LOG_ENABLED` defaults to true (`PAPERLESS_AUDIT_LOG_ENABLED`, `src/paperless/settings/__init__.py` ~line 1002), so `models.py` registers the auditlog signals during a normal test run, and a few tests already use `@override_settings(AUDIT_LOG_ENABLED=True)` (`test_consumer.py`, `test_api_bulk_edit.py`). What is still true: coverage excludes `if settings.AUDIT_LOG_ENABLED:` lines, and toggling the flag inside a test does not re-run the import-time registration. Do the exercise in the inverted form: prove that `@override_settings(AUDIT_LOG_ENABLED=False)` does **not** stop `LogEntry` rows from being written for `Document` saves, then write the fixture that truly disables it.
+
+The `AUDIT_LOG_ENABLED` feature has thin, coverage-invisible tests. Write the test setup needed to verify that creating a document via the API writes an audit log entry.
 
 Specifically:
-1. Explain why `@override_settings(AUDIT_LOG_ENABLED=True)` alone is not sufficient
+1. Explain why `@override_settings(AUDIT_LOG_ENABLED=...)` alone cannot change whether models are registered
 2. Write the test fixture that correctly enables audit logging (registers the Django signals) for the duration of the test
 3. Write the test body that creates a document and asserts that `LogEntry.objects.filter(object_pk=str(doc.pk)).exists()` is True
 
@@ -65,7 +67,7 @@ Then: write a second version of the same test using `assertNumQueries(4)` (Djang
 
 ## Exercise 5.5 — Security Review
 
-Read the `execute_webhook_action` function in [src/documents/workflows/actions.py](../src/documents/workflows/actions.py). Write a short security review (1-2 pages) covering:
+Read the `execute_webhook_action` function in [src/documents/workflows/actions.py](../../src/documents/workflows/actions.py). Write a short security review (1-2 pages) covering:
 
 1. What the function does
 2. The SSRF attack vector (with a specific example: what URL would an attacker configure, and what data could they access?)

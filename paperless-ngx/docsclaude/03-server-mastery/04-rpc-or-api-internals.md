@@ -49,7 +49,7 @@ DRF validation runs in this order:
 2. `Field.validate_<field_name>()` — per-field custom validator
 3. `Serializer.validate()` — cross-field validation
 
-The `MatchingModelSerializer.validate()` in [src/documents/serialisers.py:132-153](../src/documents/serialisers.py#L132-L153) handles the uniqueness constraint for name+owner:
+The `MatchingModelSerializer.validate()` in [src/documents/serialisers.py:132-153](../../src/documents/serialisers.py#L132-L153) handles the uniqueness constraint for name+owner:
 
 ```python
 def validate(self, data):
@@ -68,7 +68,7 @@ The `TODO` references a DRF bug where `validate()` is called with the partial up
 
 ## The `DynamicFieldsModelSerializer`
 
-[src/documents/serialisers.py:103-121](../src/documents/serialisers.py#L103-L121) allows callers to specify which fields to include:
+[src/documents/serialisers.py:103-121](../../src/documents/serialisers.py#L103-L121) allows callers to specify which fields to include:
 
 ```python
 class DynamicFieldsModelSerializer(serializers.ModelSerializer[Any]):
@@ -90,7 +90,7 @@ This reduces response size when the caller doesn't need all fields. The document
 
 ## Custom Field Validation: The SELECT Type
 
-[src/documents/serialisers.py:743-765](../src/documents/serialisers.py#L743-L765) shows complex validation for `CustomField`:
+[src/documents/serialisers.py:743-765](../../src/documents/serialisers.py#L743-L765) shows complex validation for `CustomField`:
 
 ```python
 if attrs["data_type"] == CustomField.FieldDataType.SELECT:
@@ -110,7 +110,7 @@ The validator both validates and normalizes: it generates IDs for options that d
 
 The `TODO: remove backwards compatibility code when API v9 is dropped` comments at multiple places in `serialisers.py` (e.g., line 1410, 1437, 1702) indicate that the API has two versions: v9 (old, deprecated) and v10 (current). The compatibility code maps v9 request shapes to v10 shapes internally.
 
-The version is determined from the request URL: `/api/` is v10, and legacy v9 URLs are handled separately. Check [src/paperless/urls.py](../src/paperless/urls.py) for the versioning routing.
+The version is determined from the request URL: `/api/` is v10, and legacy v9 URLs are handled separately. Check [src/paperless/urls.py](../../src/paperless/urls.py) for the versioning routing.
 
 This is the cost of maintaining backwards compatibility: the code has branches for both versions, making it harder to read and test. When v9 is dropped, all the compatibility code should be removed — but until then, it's load-bearing.
 
@@ -139,11 +139,11 @@ The schema is served at `/api/schema/` (yaml or json) and browsable at `/api/sch
 
 ## Drills
 
-1. Open [src/documents/serialisers.py](../src/documents/serialisers.py). Find `DocumentListSerializer` and `DocumentSerializer`. What is the difference between them? Why are there two serializers for documents?
+1. Open [src/documents/serialisers.py](../../src/documents/serialisers.py). Find `DocumentListSerializer` and `DocumentSerializer`. What is the difference between them? Why are there two serializers for documents?
 
 2. The `MatchingModelSerializer.validate()` reads `self.instance` for PATCH handling. Write a test scenario (pseudocode) where omitting `self.instance` fallback would cause a false validation error on a valid PATCH request.
 
-3. Find `@extend_schema` decorators in [src/documents/views.py](../src/documents/views.py). Pick one. What does the decorator add that drf-spectacular couldn't infer automatically? Is the annotation accurate to the actual behavior?
+3. Find `@extend_schema` decorators in [src/documents/views.py](../../src/documents/views.py). Pick one. What does the decorator add that drf-spectacular couldn't infer automatically? Is the annotation accurate to the actual behavior?
 
 4. The API v9 compatibility code in `serialisers.py` uses `if "task_id" in self.initial_data:` to detect v9 requests. Is this a reliable detection method? What could go wrong with this approach?
 

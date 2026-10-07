@@ -8,7 +8,7 @@ The Angular frontend fetches all data through the `AbstractPaperlessService<T>` 
 
 ## The Abstract Service Pattern
 
-[src-ui/src/app/services/rest/abstract-paperless-service.ts](../src-ui/src/app/services/rest/abstract-paperless-service.ts) defines:
+[src-ui/src/app/services/rest/abstract-paperless-service.ts](../../src-ui/src/app/services/rest/abstract-paperless-service.ts) defines:
 - `list(page, pageSize, sortField, sortReverse, extraParams)` — paginated list
 - `listAll(sortField, sortReverse, extraParams)` — fetch all (1 request, up to 100,000)
 - `get(id)` — single item
@@ -69,13 +69,13 @@ Documents are different from correspondents and tags: there can be tens of thous
 - `list()` for paginated lists (the document list view)
 - `get(id)` for individual documents (the document detail view)
 
-The `list()` call passes filter rules as query parameters — converted from `FilterRule[]` objects by [src-ui/src/app/utils/query-params.ts](../src-ui/src/app/utils/query-params.ts). This is the link between the filter editor UI and the server-side filtering in Django's `DocumentFilterSet`.
+The `list()` call passes filter rules as query parameters — converted from `FilterRule[]` objects by [src-ui/src/app/utils/query-params.ts](../../src-ui/src/app/utils/query-params.ts). This is the link between the filter editor UI and the server-side filtering in Django's `DocumentFilterSet`.
 
 ---
 
 ## WebSocket Updates: Real-Time Document Status
 
-[src-ui/src/app/services/websocket-status.service.ts](../src-ui/src/app/services/websocket-status.service.ts) manages the WebSocket connection and parses incoming messages.
+[src-ui/src/app/services/websocket-status.service.ts](../../src-ui/src/app/services/websocket-status.service.ts) manages the WebSocket connection and parses incoming messages.
 
 Three message types:
 - `STATUS_UPDATE` — document consumption progress
@@ -98,7 +98,7 @@ True optimistic updates are complex to implement correctly (rollback on failure,
 
 ## The `HttpClient` Interceptors
 
-Before HTTP requests reach the network, Angular interceptors can modify them. Relevant interceptors in [src-ui/src/app/interceptors/](../src-ui/src/app/interceptors/):
+Before HTTP requests reach the network, Angular interceptors can modify them. Relevant interceptors in [src-ui/src/app/interceptors/](../../src-ui/src/app/interceptors/):
 
 1. **CSRF interceptor** — adds `X-CSRFToken` header to mutating requests
 2. **Auth interceptor** (if any) — adds token-based auth header
@@ -122,12 +122,12 @@ Interceptors also handle responses: a global error interceptor can catch 401 res
 
 ## Drills
 
-1. Open [src-ui/src/app/services/rest/abstract-paperless-service.ts:79-96](../src-ui/src/app/services/rest/abstract-paperless-service.ts#L79-L96). The `_listAll` cache uses `shareReplay({ refCount: true })`. What is the sequence of events if: (a) Component A subscribes to `listAll()`, (b) Component B subscribes to `listAll()`, (c) Component A is destroyed, (d) Component B is destroyed, (e) Component C subscribes to `listAll()`? How many HTTP requests are made?
+1. Open [src-ui/src/app/services/rest/abstract-paperless-service.ts:79-96](../../src-ui/src/app/services/rest/abstract-paperless-service.ts#L79-L96). The `_listAll` cache uses `shareReplay({ refCount: true })`. What is the sequence of events if: (a) Component A subscribes to `listAll()`, (b) Component B subscribes to `listAll()`, (c) Component A is destroyed, (d) Component B is destroyed, (e) Component C subscribes to `listAll()`? How many HTTP requests are made?
 
 2. Find the tag service (`tag.service.ts`). Add a hypothetical `renameTag(id: number, newName: string)` method. Does calling it require `clearCache()`? Which other services' caches might need to be cleared?
 
 3. The `DocumentListViewService` triggers a document list reload in response to `DOCUMENT_UPDATED` WebSocket messages. Find this subscription. Does it reload immediately or debounce? Why might debouncing be important here?
 
-4. Open the WebSocket service ([src-ui/src/app/services/websocket-status.service.ts](../src-ui/src/app/services/websocket-status.service.ts)). What happens if the WebSocket connection is refused at startup (e.g., the server doesn't support WebSockets)? Is there a graceful fallback?
+4. Open the WebSocket service ([src-ui/src/app/services/websocket-status.service.ts](../../src-ui/src/app/services/websocket-status.service.ts)). What happens if the WebSocket connection is refused at startup (e.g., the server doesn't support WebSockets)? Is there a graceful fallback?
 
-5. The `DocumentService.list()` passes filter rules as query params. Open [src-ui/src/app/utils/query-params.ts](../src-ui/src/app/utils/query-params.ts) and find `queryParamsFromFilterRules`. What does the output look like for filtering by `tag_id = 5` AND `correspondent_id = 3`? Verify by looking at an actual API request in browser developer tools.
+5. The `DocumentService.list()` passes filter rules as query params. Open [src-ui/src/app/utils/query-params.ts](../../src-ui/src/app/utils/query-params.ts) and find `queryParamsFromFilterRules`. What does the output look like for filtering by `tag_id = 5` AND `correspondent_id = 3`? Verify by looking at an actual API request in browser developer tools.

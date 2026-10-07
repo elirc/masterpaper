@@ -21,7 +21,7 @@ Annotations are metadata. `mypy` checks them statically. `django-stubs` extends 
 
 ## TypedDict: Fixed-Shape Dicts
 
-[src/documents/data_models.py:190-210](../src/documents/data_models.py#L190-L210):
+[src/documents/data_models.py:190-210](../../src/documents/data_models.py#L190-L210):
 
 ```python
 class ConsumeFileSuccessResult(TypedDict):
@@ -56,7 +56,7 @@ This union type means the caller must handle all four cases. mypy will flag unha
 
 Standard Python uses nominal typing: `class Foo(Bar)` means `Foo` is a `Bar`. Protocol uses structural typing: any class with the right methods/attributes is compatible, regardless of inheritance.
 
-[src/paperless/parsers/__init__.py](../src/paperless/parsers/__init__.py) likely defines a `ParserProtocol`. Let me verify:
+[src/paperless/parsers/__init__.py](../../src/paperless/parsers/__init__.py) likely defines a `ParserProtocol`. Let me verify:
 
 ```python
 # From the codebase (approximate — verify line numbers)
@@ -81,7 +81,7 @@ The parser registry returns any class that satisfies the `ParserProtocol` contra
 
 ## The Serializer as a Type Boundary
 
-[src/documents/serialisers.py:103-122](../src/documents/serialisers.py#L103-L122) defines `DynamicFieldsModelSerializer`:
+[src/documents/serialisers.py:103-122](../../src/documents/serialisers.py#L103-L122) defines `DynamicFieldsModelSerializer`:
 
 ```python
 class DynamicFieldsModelSerializer(serializers.ModelSerializer[Any]):
@@ -135,7 +135,7 @@ def f(x: str | None) -> int:
     return len(x)  # mypy knows x is str here, not str | None
 ```
 
-The codebase uses this pattern extensively. In [src/documents/signals/handlers.py:121-141](../src/documents/signals/handlers.py#L121-L141):
+The codebase uses this pattern extensively. In [src/documents/signals/handlers.py:121-141](../../src/documents/signals/handlers.py#L121-L141):
 
 ```python
 if document.correspondent and not replace:
@@ -169,11 +169,11 @@ After the first `if` block returns early, mypy knows `document.correspondent` is
 
 ## Drills
 
-1. Open [src/documents/data_models.py](../src/documents/data_models.py). The `ConsumeFileDuplicateResult` `TypedDict` has `duplicate_in_trash: bool`. The error class `ConsumeFileDuplicateError` in `consumer.py` has an `in_trash: bool` attribute. Are these the same field? If they serve the same purpose, why are they two separate objects? Find where each is created and used.
+1. Open [src/documents/data_models.py](../../src/documents/data_models.py). The `ConsumeFileDuplicateResult` `TypedDict` has `duplicate_in_trash: bool`. The error class `ConsumeFileDuplicateError` in `consumer.py` has an `in_trash: bool` attribute. Are these the same field? If they serve the same purpose, why are they two separate objects? Find where each is created and used.
 
 2. The `mypy` configuration uses `disallow_any_generics = true`. Find one place in the codebase where `list` (without a type parameter) appears in an annotation. Is it a mypy error, or is it suppressed by `# type: ignore`? Why is it there?
 
-3. Open [src/paperless/parsers/__init__.py](../src/paperless/parsers/__init__.py). Find the `ParserProtocol` definition (or the equivalent). Does it use `abc.ABC` or `Protocol`? If `Protocol`, is it `@runtime_checkable`? What does that mean for how it's used in `consumer.py`?
+3. Open [src/paperless/parsers/__init__.py](../../src/paperless/parsers/__init__.py). Find the `ParserProtocol` definition (or the equivalent). Does it use `abc.ABC` or `Protocol`? If `Protocol`, is it `@runtime_checkable`? What does that mean for how it's used in `consumer.py`?
 
 4. Find a function in the codebase that has `-> Any` as a return type annotation. Is the `Any` justified? What would the correct, specific type be? Can you figure it out from the function body?
 

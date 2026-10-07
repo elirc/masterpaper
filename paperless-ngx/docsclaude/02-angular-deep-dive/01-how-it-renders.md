@@ -31,7 +31,7 @@ Angular has two change detection strategies:
 3. An Observable piped through `async` pipe emits
 4. `ChangeDetectorRef.markForCheck()` is called explicitly
 
-The document list component uses default change detection — check [src-ui/src/app/components/document-list/document-list.component.ts](../src-ui/src/app/components/document-list/document-list.component.ts) for the absence of `changeDetection: ChangeDetectionStrategy.OnPush`. This is common in older Angular code. Newer components in this codebase may use OnPush.
+The document list component uses default change detection — check [src-ui/src/app/components/document-list/document-list.component.ts](../../src-ui/src/app/components/document-list/document-list.component.ts) for the absence of `changeDetection: ChangeDetectionStrategy.OnPush`. This is common in older Angular code. Newer components in this codebase may use OnPush.
 
 > **Senior aside:** *OnPush is not "the right way" — it is a performance optimization. Default works correctly at any scale; OnPush works correctly only if you treat inputs as immutable (always replace, never mutate). Mutating an object passed as an `@Input()` with OnPush is the most common Angular performance-debugging session starter.*
 
@@ -58,7 +58,7 @@ startAnimation() {
 }
 ```
 
-The WebSocket service [src-ui/src/app/services/websocket-status.service.ts](../src-ui/src/app/services/websocket-status.service.ts) uses `Subject` to bridge the WebSocket callbacks to Angular's change detection correctly — any `next()` call on a `Subject` inside Angular's zone triggers change detection.
+The WebSocket service [src-ui/src/app/services/websocket-status.service.ts](../../src-ui/src/app/services/websocket-status.service.ts) uses `Subject` to bridge the WebSocket callbacks to Angular's change detection correctly — any `next()` call on a `Subject` inside Angular's zone triggers change detection.
 
 ---
 
@@ -100,7 +100,7 @@ ngOnDestroy() {
 }
 ```
 
-`takeUntil` completes the subscription when `unsubscribeNotifier$` emits. `ngOnDestroy` emits, which completes all subscriptions that used `takeUntil(this.unsubscribeNotifier$)`. Look for this pattern in [src-ui/src/app/components/document-list/document-list.component.ts](../src-ui/src/app/components/document-list/document-list.component.ts).
+`takeUntil` completes the subscription when `unsubscribeNotifier$` emits. `ngOnDestroy` emits, which completes all subscriptions that used `takeUntil(this.unsubscribeNotifier$)`. Look for this pattern in [src-ui/src/app/components/document-list/document-list.component.ts](../../src-ui/src/app/components/document-list/document-list.component.ts).
 
 ---
 
@@ -108,7 +108,7 @@ ngOnDestroy() {
 
 Angular 21 components use `standalone: true` (often implied) and `inject()` instead of constructor injection:
 
-[src-ui/src/app/components/document-list/document-list.component.ts:74-80](../src-ui/src/app/components/document-list/document-list.component.ts#L74-L80):
+[src-ui/src/app/components/document-list/document-list.component.ts:74-80](../../src-ui/src/app/components/document-list/document-list.component.ts#L74-L80):
 ```typescript
 @Component({
   selector: 'pngx-document-list',
@@ -179,11 +179,11 @@ This pattern (storing emitted values in component properties) is fine but requir
 
 ## Drills
 
-1. Open [src-ui/src/app/components/document-list/document-list.component.ts](../src-ui/src/app/components/document-list/document-list.component.ts). Count how many `takeUntil(this.unsubscribeNotifier$)` calls there are. Are all subscriptions covered? Find one that might not be covered.
+1. Open [src-ui/src/app/components/document-list/document-list.component.ts](../../src-ui/src/app/components/document-list/document-list.component.ts). Count how many `takeUntil(this.unsubscribeNotifier$)` calls there are. Are all subscriptions covered? Find one that might not be covered.
 
 2. Find a component that uses `ChangeDetectionStrategy.OnPush` in the codebase (grep for it). Does it mutate any of its inputs? If so, does it call `markForCheck()` or `detectChanges()` after the mutation?
 
-3. Open [src-ui/src/app/services/websocket-status.service.ts](../src-ui/src/app/services/websocket-status.service.ts). Find where the WebSocket connection is established. Is the WebSocket event listener inside or outside Angular's zone? How do you know?
+3. Open [src-ui/src/app/services/websocket-status.service.ts](../../src-ui/src/app/services/websocket-status.service.ts). Find where the WebSocket connection is established. Is the WebSocket event listener inside or outside Angular's zone? How do you know?
 
 4. The document list component imports `AsyncPipe` directly (standalone component pattern). If you removed `AsyncPipe` from `imports`, what error would you get and when would it appear? (Compile time or runtime?)
 

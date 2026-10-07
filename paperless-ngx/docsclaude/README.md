@@ -14,26 +14,28 @@ This curriculum uses the paperless-ngx codebase as a laboratory for upskilling a
 
 | Layer | Technology |
 |---|---|
-| Backend language | Python 3.11+ |
-| Web framework | Django 5.2 + Django REST Framework |
-| Async tasks | Celery 5 + Redis |
-| Real-time | Django Channels 4 + Redis |
-| ASGI server | Granian (uvloop) |
-| Search | Tantivy (Rust FTS, Python bindings) |
-| OCR | ocrmypdf + Tesseract; Tika; Gotenberg |
-| AI | LlamaIndex + OpenAI/Ollama |
-| Frontend framework | Angular 21 |
-| Frontend language | TypeScript 5.9 |
-| Reactive library | RxJS 7.8 |
-| UI library | ng-bootstrap + Bootstrap 5 |
-| PDF viewer | pdf.js |
-| Frontend testing | Jest + jest-preset-angular |
-| E2E testing | Playwright |
-| Backend testing | pytest-django + Factory Boy |
+| Backend language | Python 3.11+ (`requires-python = ">=3.11"`) |
+| Web framework | Django ~5.2.13 + Django REST Framework ~3.16 |
+| Async tasks | Celery ~5.6.2 (`celery[redis]`) + Redis |
+| Real-time | Django Channels ~4.2 + channels-redis |
+| ASGI server | Granian ~2.7 (`granian[uvloop]`) |
+| Search | Tantivy ~0.26 (Rust FTS, Python bindings) |
+| OCR | ocrmypdf ~17.4 + Tesseract; Tika; Gotenberg |
+| AI | LlamaIndex (`llama-index-core>=0.14.21`) + OpenAI-like/Ollama LLMs, FAISS vector store |
+| Frontend framework | Angular ~21.2 |
+| Frontend language | TypeScript ^5.9.3 |
+| Reactive library | RxJS ^7.8.2 |
+| UI library | ng-bootstrap ^20 + Bootstrap ^5.3.8 |
+| PDF viewer | pdf.js (`pdfjs-dist` ^5.6) |
+| Frontend testing | Jest 30 + jest-preset-angular ^16 via `@angular-builders/jest` (`pnpm test` = `ng test`) |
+| E2E testing | Playwright ^1.59 |
+| Backend testing | pytest ~9.0 + pytest-django ~4.12 + pytest-xdist + Factory Boy |
 | Python package manager | uv |
-| Frontend package manager | pnpm |
+| Frontend package manager | pnpm 10.17.1 (`packageManager`) |
 | Linter (Python) | ruff |
 | Type checker | mypy (with django-stubs) |
+
+Versions are the specifiers in `pyproject.toml` and `src-ui/package.json`, verified 2026-10-06 against this repo's single snapshot commit ("Back up Desktop workspace snapshot"). Resolved versions live in `uv.lock` and `src-ui/pnpm-lock.yaml`.
 
 ---
 
@@ -64,7 +66,7 @@ This schedule is tight. A disciplined junior spending 2–3 hours per weekday an
 | 03 — Server Mastery | [03-server-mastery/](03-server-mastery/README.md) | Django request lifecycle, DRF viewsets and serializers, ORM and transactions, Celery, auth |
 | 04 — Architecture and Patterns | [04-architecture-and-patterns/](04-architecture-and-patterns/README.md) | Layering, plugin system, workflow engine, validation boundaries, caching, 15+ named patterns |
 | 05 — Quality Engineering | [05-quality-engineering/](05-quality-engineering/README.md) | Test pyramid, pytest-django recipes, systematic debugging, performance, OWASP checklist |
-| 06 — Practice Tracks | [06-practice-tracks/](06-practice-tracks/README.md) | 10 reading katas, 10 modify tickets, 5 build projects, 12 senior katas |
+| 06 — Practice Tracks | [06-practice-tracks/](06-practice-tracks/README.md) | 10 reading katas, 10 modify tickets, 5 build projects, 10 senior katas |
 | 07 — Career Skills | [07-career-skills/](07-career-skills/README.md) | Code review mindset, PR/RFC writing, 50 interview questions from this codebase |
 | Critique | [CRITIQUE.md](CRITIQUE.md) | Honest self-assessment of this curriculum's strengths and gaps |
 
@@ -74,9 +76,9 @@ This schedule is tight. A disciplined junior spending 2–3 hours per weekday an
 
 **File references** link directly to source with line ranges:
 ```
-[src/documents/consumer.py:408-500](src/documents/consumer.py#L408-L500)
+[src/documents/consumer.py:408-500](../src/documents/consumer.py#L408-L500)
 ```
-Open the link in your IDE. If the line numbers have drifted since this was written, find the function by name — the code is more stable than the line numbers.
+Links are relative to the file you are reading. `docsclaude/` sits inside `paperless-ngx/`, so top-level pages use `../src/...` and pages inside a module folder use `../../src/...`. Open the link in your IDE. If the line numbers have drifted since this was written, find the function by name — the code is more stable than the line numbers.
 
 **Quoted code** is copy-pasted from the repo. If it has a citation, it is real code.
 

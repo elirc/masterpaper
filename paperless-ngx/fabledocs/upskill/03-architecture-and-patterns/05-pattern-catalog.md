@@ -101,7 +101,7 @@ Drill: find where slugs are generated and estimate entropy ([models.py#L868-L927
 
 Problem it solves: user-supplied URLs fetched by your server can reach internal networks.
 General shape: allowlist schemes/ports → resolve DNS once → reject private IPs → connect to the vetted IP with Host/SNI preserved → no redirects.
-Real example: [webhooks.py#L15-L138](../../../src/documents/workflows/webhooks.py#L15-L138) with helpers in [paperless/network.py](../../../src/paperless/network.py)
+Real example: [webhooks.py#L15-L138](../../../src/documents/workflows/webhooks.py#L15-L138) with helpers in [paperless/network.py](../../../src/paperless/network.py). Note the private-IP step is gated by `WEBHOOKS_ALLOW_INTERNAL_REQUESTS`, which defaults to true — see the Flow 6 caveat.
 Second example: *investigate* — check whether mail preprocessors or the remote parser ([paperless/parsers/remote.py](../../../src/paperless/parsers/remote.py)) apply equivalent guards to their outbound calls.
 Failure modes: checking DNS but connecting by hostname again (rebinding); following redirects post-validation; IPv6 literal formats.
 Interview angle: the single best security story in the repo — see Flow 6 drill.

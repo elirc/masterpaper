@@ -168,7 +168,8 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | API | `views.py:4647-4693` | Exposes trigger/action/workflow viewsets. | JSON CRUD | Nested config changes can be hard to review. |
 | 2 | Serializer | `serialisers.py:2948-2988` | Validates trigger filters and custom field query. | trigger attrs | Empty strings normalized to null. |
-| 3 | Serializer | `serialisers.py:3028-3030` | Validates webhook URL. | URL string | SSRF depends on validator/settings. |
+| 3 | Serializer | `serialisers.py:3028-3030` | Validates webhook URL syntax (`url_validator`: http/https only). | URL string | Save-time check only; no IP/host policy here. |
+| 3b | Worker | `workflows/actions.py:190-275` -> `workflows/webhooks.py:71-138` | `execute_webhook_action` enqueues `send_webhook`, which applies scheme/port allowlists, resolves DNS once, pins the IP, disables redirects, 5s timeout. | URL + payload | Private-IP block only when `PAPERLESS_WEBHOOKS_ALLOW_INTERNAL_REQUESTS=false`; default is `true` (`settings/__init__.py:1158-1161`). |
 | 4 | Serializer | `serialisers.py:3094-3165` | Validates action-specific required fields. | action attrs | Side-effect actions need stricter review. |
 | 5 | Scheduler | `tasks.py:435-470` | Finds scheduled workflows and candidate documents. | workflow + documents | Recurrence/idempotency must be checked. |
 

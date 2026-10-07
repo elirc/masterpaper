@@ -33,7 +33,7 @@ Granian runs paperless-ngx as ASGI. This is necessary because Django Channels us
 
 Granian starts multiple worker processes. Each process has its own Django application instance, its own database connection pool, and its own in-memory state. Requests are distributed across workers by the OS.
 
-**Critical implication:** There is no shared in-memory state between Granian workers. Django's `LocMemCache` (used in tests) would have N separate caches in production — one per worker. The production cache backend must be Redis or Memcached. Check [src/paperless/settings/__init__.py](../src/paperless/settings/__init__.py) for `PAPERLESS_CACHE_BACKEND`.
+**Critical implication:** There is no shared in-memory state between Granian workers. Django's `LocMemCache` (used in tests) would have N separate caches in production — one per worker. The production cache backend must be Redis or Memcached. Check [src/paperless/settings/__init__.py](../../src/paperless/settings/__init__.py) for `PAPERLESS_CACHE_BACKEND`.
 
 Each Celery worker process is also separate. A classifier model loaded in worker 1 is not available in worker 2. Each worker loads its own copy.
 
@@ -43,24 +43,25 @@ Each Celery worker process is also separate. A classifier model loaded in worker
 
 ## The ASGI Application
 
-[src/paperless/asgi.py](../src/paperless/asgi.py) defines the ASGI application. Django Channels' `ProtocolTypeRouter` routes connections:
+[src/paperless/asgi.py](../../src/paperless/asgi.py) defines the ASGI application. Django Channels' `ProtocolTypeRouter` routes connections:
 
 ```python
-# Approximate — verify in asgi.py
-from channels.routing import ProtocolTypeRouter, URLRouter
-from channels.auth import AuthMiddlewareStack
+# src/paperless/asgi.py (verified 2026-10-06, imports condensed)
+django_asgi_app = get_asgi_application()  # populate AppRegistry before importing consumers
 
-application = ProtocolTypeRouter({
-    "http": get_asgi_application(),       # Django handles HTTP
-    "websocket": AuthMiddlewareStack(     # Channels handles WebSocket
-        URLRouter([
-            path("ws/status/", StatusConsumer.as_asgi()),
-        ])
-    ),
-})
+from channels.auth import AuthMiddlewareStack
+from channels.routing import ProtocolTypeRouter, URLRouter
+from paperless.urls import websocket_urlpatterns
+
+application = ProtocolTypeRouter(
+    {
+        "http": get_asgi_application(),
+        "websocket": AuthMiddlewareStack(URLRouter(websocket_urlpatterns)),
+    },
+)
 ```
 
-HTTP requests go to Django's standard request handling. WebSocket connections go to `StatusConsumer`. The `AuthMiddlewareStack` wraps the WebSocket handler with Django's session auth — users must be authenticated to connect.
+HTTP requests go to Django's standard request handling. WebSocket routes come from `websocket_urlpatterns` in `src/paperless/urls.py`, which point at the consumers in `src/paperless/consumers.py`. The `AuthMiddlewareStack` wraps the WebSocket handler with Django's session auth — users must be authenticated to connect.
 
 ---
 
@@ -71,13 +72,13 @@ In development:
 - Celery workers are started separately (or not at all — tasks execute synchronously with `CELERY_TASK_ALWAYS_EAGER=True` in some dev setups)
 - The Angular dev server (`ng serve`) runs separately and proxies API calls to Django
 
-In production (Docker):
-- Granian starts multiple worker processes
-- Celery workers and Beat are separate containers
-- Redis is a dedicated service container
-- PostgreSQL or SQLite is the database
+In production (Docker), verified against this snapshot on 2026-10-06:
+- The single `webserver` container runs **all** app processes under s6-overlay: `svc-webserver` (Granian), `svc-worker` (Celery worker), `svc-scheduler` (Celery beat), `svc-consumer` (the consume-folder watcher), and optionally `svc-flower`. Celery is *not* a separate container.
+- Granian worker count comes from `GRANIAN_WORKERS`, which falls back to `PAPERLESS_WEBSERVER_WORKERS` and then **1** (`svc-webserver/run`). Multiple Granian workers are opt-in.
+- Redis is a dedicated `broker` service container
+- PostgreSQL (`db` service), MariaDB, or SQLite is the database
 
-The Docker Compose file at [docker/compose.yml](../docker/compose.yml) (or equivalent) shows how these services are wired together.
+There is no single `docker/compose.yml`. The Compose variants live in [docker/compose/](../../docker/compose/) (`docker-compose.postgres.yml`, `docker-compose.sqlite.yml`, `docker-compose.mariadb.yml`, and `-tika` variants that add Tika + Gotenberg). Any of them shows how these services are wired together. Inside the image, s6-overlay supervises the processes, e.g. the Granian web server in `docker/rootfs/etc/s6-overlay/s6-rc.d/svc-webserver/run`.
 
 ---
 
@@ -102,12 +103,12 @@ In practice, Granian workers don't share model instances because each request ru
 
 ## Drills
 
-1. Open [src/paperless/asgi.py](../src/paperless/asgi.py). What protocols does the application handle? If you added SSE (Server-Sent Events) support, which protocol type would you add?
+1. Open [src/paperless/asgi.py](../../src/paperless/asgi.py). What protocols does the application handle? If you added SSE (Server-Sent Events) support, which protocol type would you add?
 
 2. The test suite uses `PAPERLESS_CHANNELS_BACKEND = "channels.layers.InMemoryChannelLayer"`. Why does this work for tests but not for multi-worker production? What would happen if a test ran with multiple Granian workers?
 
-3. Find `PAPERLESS_CACHE_BACKEND` in [src/paperless/settings/__init__.py](../src/paperless/settings/__init__.py). What is the default? What happens if you forget to set Redis as the cache backend and deploy with multiple Granian workers?
+3. Find `PAPERLESS_CACHE_BACKEND` in [src/paperless/settings/__init__.py](../../src/paperless/settings/__init__.py). What is the default? What happens if you forget to set Redis as the cache backend and deploy with multiple Granian workers?
 
 4. Granian uses `uvloop` when available. What does `uvloop` do that Python's default asyncio event loop doesn't? Why does it matter for a document management system with many concurrent WebSocket connections?
 
-5. Open the Docker Compose file (if present). How many Granian worker processes are configured by default? How many Celery worker processes? Are they on the same machine or separate containers?
+5. Open `docker/compose/docker-compose.postgres.yml` and `docker/rootfs/etc/s6-overlay/s6-rc.d/svc-webserver/run` and `svc-worker/run`. How many Granian worker processes are configured by default? How many Celery worker processes? Why does running them all in one container under s6 change how you scale them?

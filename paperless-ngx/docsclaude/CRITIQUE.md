@@ -36,7 +36,7 @@ This document is an honest assessment of what this curriculum gets right, what i
 
 The following line numbers were verified against the actual source files:
 
-- `src/documents/consumer.py:586-650` (transaction.atomic) — verified
+- `src/documents/consumer.py:586-650` (transaction.atomic): the opening is verified, but the block actually runs to the `except` at ~760 and includes the file writes. See the status note below.
 - `src/documents/consumer.py:427-475` (MIME detection) — verified
 - `src/documents/models.py:18-19` (conditional auditlog import) — verified
 - `src/documents/caching.py:50` (`read_cache = caches["read-cache"]`) — verified
@@ -46,6 +46,18 @@ The following line numbers were verified against the actual source files:
 - `src/documents/signals/handlers.py:149` (update_fields correspondent) — verified
 - `src/documents/signals/handlers.py:854-998` (run_workflows) — verified
 - `src/documents/tests/conftest.py:38-61` (paperless_dirs) — verified
+
+> **Status 2026-10-06 (re-verification pass):** the repo now has a single snapshot commit ("Back up Desktop workspace snapshot"). All ~100 `path:line` anchors in this tree were re-checked against it. Every cited file exists and every range is within its file. The anchors listed above still land on the named code (`conftest.py:38-61` spans `paperless_dirs` *and* `_media_settings`). Substantive errors found and corrected in this pass:
+>
+> - **Transaction scope (04/03, 00, 04/05, 06/04, 07/03):** the consumer copies files *inside* `transaction.atomic()`, not after commit.
+> - **`transaction.on_commit` (04/03, 04/05):** described as used, but there is no non-test call in `src/`.
+> - **Webhook SSRF (05/05):** described as "no defense," but `paperless/network.py` + `WebhookTransport` implement scheme/port/IP checks with IP pinning. Internal targets are still allowed by default (`PAPERLESS_WEBHOOKS_ALLOW_INTERNAL_REQUESTS=true`).
+> - **Duplicate rejection (04/02, 04/03, 04/05, 07/03):** only happens with `CONSUMER_DELETE_DUPLICATES`, which is off by default. The new dedupe TOCTOU aside notes that `Document.checksum` has no unique constraint.
+> - **Audit log in tests (05/01, 05/02, 05 exercises, 04/03):** the flag defaults to *on* and is exercised by tests. Only coverage reporting excludes it.
+> - **Test infrastructure (05/01, 05/02):** the pytest config block, `paperless.settings.testing`, `test_api.py`, `test_matching.py`, and `src/conftest.py` were phantoms.
+> - **Angular state (02/02, 06/01):** no service uses `BehaviorSubject`, there are zero `signal()` calls, and `currentDocuments$` does not exist.
+> - **Other:** mail passwords are stored in plaintext, not encrypted. Docker runs Celery inside the webserver container via s6. `docker/compose.yml` → `docker/compose/`.
+> - **Links:** every source link in module subfolders used `../src/...`, which resolves to the non-existent `docsclaude/src/`. Fixed to `../../src/...`.
 
 **Line numbers are accurate as of the commit referenced at curriculum creation time.** The codebase is actively maintained. If you're reading this more than a few months after the curriculum was written, re-verify line numbers before citing them.
 

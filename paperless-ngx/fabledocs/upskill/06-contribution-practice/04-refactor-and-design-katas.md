@@ -7,7 +7,7 @@ Rework the design so document saves don't implicitly rename files ([handlers.py#
 Self-grade: Solid = options with tradeoffs. Strong = your plan survives the question "how do you find every caller that depends on the implicit behavior?" (answer shape: instrument the signal, log call stacks in staging, then migrate call sites).
 
 ## K2: Outbox/eventing change
-Design P2 (outbox) as a one-page RFC using the template in [07-.../02](../../07-career-and-collaboration/02-writing-prs-and-rfcs.md). Strong = includes shadow-mode rollout and a dead-letter UX, and states what you *lose* (latency, a table to operate).
+Design P2 (outbox) as a one-page RFC using the template in [07-.../02](../07-career-and-collaboration/02-writing-prs-and-rfcs.md). Strong = includes shadow-mode rollout and a dead-letter UX, and states what you *lose* (latency, a table to operate).
 
 ## K3: Split a module
 Do P3's plan for [serialisers.py](../../../src/documents/serialisers.py) (3440 lines) instead of views. Strong = your grouping follows *consumer* boundaries (document core / bulk ops / tasks / sharing / settings) rather than alphabet, and you write the import-stability test first.

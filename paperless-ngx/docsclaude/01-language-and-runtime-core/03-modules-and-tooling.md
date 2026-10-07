@@ -18,7 +18,7 @@ The lock file is `uv.lock`. It records the exact resolved versions of every depe
 
 ### Reading pyproject.toml Like a Senior
 
-[pyproject.toml](../pyproject.toml) has several sections worth reading carefully:
+[pyproject.toml](../../pyproject.toml) has several sections worth reading carefully:
 
 **`requires-python = ">=3.11"`** — This is a hard constraint. `StrEnum` (used in `consumer.py`) requires 3.11. The `tomllib` standard library module (used internally by uv and ruff) requires 3.11. If you try to run on 3.10, you will get cryptic `ImportError`s rather than a clean "wrong version" message.
 
@@ -95,7 +95,7 @@ The `per-file-ignores` for migrations (`E501`, `SIM`) are pragmatic: auto-genera
 
 ## The Frontend Side: pnpm
 
-[src-ui/package.json](../src-ui/package.json) specifies `"packageManager": "pnpm@10.17.1"`. The `preinstall` script runs `npx only-allow pnpm` — if you try `npm install` or `yarn`, it exits with an error. This enforces the pnpm lockfile and prevents the "works on my machine" problem from npm's non-deterministic install behavior.
+[src-ui/package.json](../../src-ui/package.json) specifies `"packageManager": "pnpm@10.17.1"`. The `preinstall` script runs `npx only-allow pnpm` — if you try `npm install` or `yarn`, it exits with an error. This enforces the pnpm lockfile and prevents the "works on my machine" problem from npm's non-deterministic install behavior.
 
 pnpm stores packages in a content-addressable store and hard-links them into `node_modules`. This means if two projects depend on lodash@4.17.21, there is one copy on disk, linked into both. The `pnpm-lock.yaml` records exact resolved versions.
 
@@ -144,11 +144,11 @@ In development, `python manage.py runserver` serves the Django app, and `pnpm ru
 
 ## Drills
 
-1. Open [pyproject.toml](../pyproject.toml). Find the `torch` dependency. Why is it pulled from a custom index (`pytorch-cpu`)? What would happen if you removed the `[tool.uv.sources]` entry and ran `uv sync`? (Think about size, not just function.)
+1. Open [pyproject.toml](../../pyproject.toml). Find the `torch` dependency. Why is it pulled from a custom index (`pytorch-cpu`)? What would happen if you removed the `[tool.uv.sources]` entry and ran `uv sync`? (Think about size, not just function.)
 
 2. Find all uses of `TYPE_CHECKING` in `src/documents/`. For each one, identify the circular import it prevents. Draw the dependency graph for three of them.
 
-3. Open [src/paperless/settings/__init__.py](../src/paperless/settings/__init__.py). The `OMP_THREAD_LIMIT` is set to `"1"` via `os.environ`. Why does this need to be set before the Django app starts rather than as a setting in `pyproject.toml`? (Hint: what reads `OMP_THREAD_LIMIT`?)
+3. Open [src/paperless/settings/__init__.py](../../src/paperless/settings/__init__.py). The `OMP_THREAD_LIMIT` is set to `"1"` via `os.environ`. Why does this need to be set before the Django app starts rather than as a setting in `pyproject.toml`? (Hint: what reads `OMP_THREAD_LIMIT`?)
 
 4. Run `ruff check src/documents/models.py --select ALL` (if ruff is installed). Compare the output to what CI actually runs. Which rules are disabled and why?
 

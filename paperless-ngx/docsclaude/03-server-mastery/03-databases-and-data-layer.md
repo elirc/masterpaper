@@ -6,7 +6,7 @@
 
 ## The Data Model
 
-The core Django models in [src/documents/models.py](../src/documents/models.py):
+The core Django models in [src/documents/models.py](../../src/documents/models.py):
 
 ```
 Document
@@ -55,7 +55,7 @@ for doc in docs:
     print(doc.correspondent.name)  # no extra query
 ```
 
-Search for `select_related` and `prefetch_related` in [src/documents/views.py](../src/documents/views.py) — the `get_queryset()` methods use them heavily.
+Search for `select_related` and `prefetch_related` in [src/documents/views.py](../../src/documents/views.py) — the `get_queryset()` methods use them heavily.
 
 ---
 
@@ -90,7 +90,7 @@ To query all documents including deleted ones:
 Document.all_objects.filter(...)  # custom manager including soft-deleted
 ```
 
-The trash feature exposes deleted documents at `/api/trash/`. The restore and permanent-delete operations are in [src/documents/views.py](../src/documents/views.py) under `TrashView`.
+The trash feature exposes deleted documents at `/api/trash/`. The restore and permanent-delete operations are in [src/documents/views.py](../../src/documents/views.py) under `TrashView`.
 
 This is a deliberate design: accidental deletions are recoverable. The trade-off is that queries must always filter by `deleted_at IS NULL`, and the database row count grows without periodic permanent-delete.
 
@@ -98,7 +98,7 @@ This is a deliberate design: accidental deletions are recoverable. The trade-off
 
 ## GeneratedField: Database-Computed Columns
 
-[src/documents/models.py:198-205](../src/documents/models.py#L198-L205):
+[src/documents/models.py:198-205](../../src/documents/models.py#L198-L205):
 ```python
 content_length = models.GeneratedField(
     expression=Length("content"),
@@ -117,11 +117,11 @@ The comment explains the use case: "faster statistics computation." When the adm
 
 ## Django-Filter and the DocumentFilterSet
 
-[src/documents/filters.py](../src/documents/filters.py) defines `DocumentFilterSet`. This translates query parameters like `?tags__id__all=5,7` into Django ORM filters.
+[src/documents/filters.py](../../src/documents/filters.py) defines `DocumentFilterSet`. This translates query parameters like `?tags__id__all=5,7` into Django ORM filters.
 
 The `CHAR_KWARGS`, `ID_KWARGS`, `INT_KWARGS` lists at the top of `filters.py` define which filter operations are supported for each field type. For example, `correspondent__id__in=1,2,3` is allowed (in the `ID_KWARGS` list) but `correspondent__id__exact=1` is also supported.
 
-The custom field filtering is complex: custom fields are stored as `CustomFieldInstance` objects linked to documents, and filtering by custom field value requires subqueries. Look for `CustomFieldQueryParser` in [src/documents/filters.py](../src/documents/filters.py) to see how this is implemented.
+The custom field filtering is complex: custom fields are stored as `CustomFieldInstance` objects linked to documents, and filtering by custom field value requires subqueries. Look for `CustomFieldQueryParser` in [src/documents/filters.py](../../src/documents/filters.py) to see how this is implemented.
 
 ---
 
@@ -175,6 +175,6 @@ For tag filtering, the many-to-many table has compound indexes that Django creat
 
 3. The `content_length` `GeneratedField` uses `db_persist=True`. Find where `content_length` is used in queries (search for `content_length` in `views.py` and `filters.py`). Could these queries be replaced by using `annotate(cl=Length("content"))` instead? What are the trade-offs?
 
-4. Open the `CustomFieldQueryParser` in [src/documents/filters.py](../src/documents/filters.py). A user filters for "custom field 5 has value greater than 100." Sketch the SQL that would be generated. Is it a JOIN, a subquery, or a different approach?
+4. Open the `CustomFieldQueryParser` in [src/documents/filters.py](../../src/documents/filters.py). A user filters for "custom field 5 has value greater than 100." Sketch the SQL that would be generated. Is it a JOIN, a subquery, or a different approach?
 
 5. Look at the `SoftDeleteModel` usage. When `Document.objects.delete()` (queryset delete) is called, does it hard-delete or soft-delete? (Check django-soft-delete's QuerySet behavior.) What about `instance.delete()` (model instance delete)?

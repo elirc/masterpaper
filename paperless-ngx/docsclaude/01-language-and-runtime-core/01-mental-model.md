@@ -18,7 +18,7 @@ b.append(4)
 print(a)     # [1, 2, 3, 4]  — not a surprise once the model is clear
 ```
 
-This matters in the codebase because `DocumentMetadataOverrides` is passed between plugins, and its `update()` method mutates `self` in place. Read [src/documents/data_models.py:38-99](../src/documents/data_models.py#L38-L99):
+This matters in the codebase because `DocumentMetadataOverrides` is passed between plugins, and its `update()` method mutates `self` in place. Read [src/documents/data_models.py:38-99](../../src/documents/data_models.py#L38-L99):
 
 ```python
 def update(self, other: "DocumentMetadataOverrides") -> "DocumentMetadataOverrides":
@@ -63,13 +63,13 @@ funcs = [lambda: i for i in range(3)]
 
 All three lambdas close over the same `i`, which ends at `2`. The fix is `lambda i=i: i` — binding the current value as a default argument.
 
-In paperless-ngx, this pattern surfaces in signal handler wiring in [src/documents/signals/__init__.py](../src/documents/signals/__init__.py). Signal receivers use explicit `sender=` and named function references rather than lambdas, which sidesteps this entirely.
+In paperless-ngx, this pattern surfaces in signal handler wiring in [src/documents/signals/__init__.py](../../src/documents/signals/__init__.py). Signal receivers use explicit `sender=` and named function references rather than lambdas, which sidesteps this entirely.
 
 ---
 
 ## StrEnum and Invariant Encoding
 
-[src/documents/consumer.py:103-122](../src/documents/consumer.py#L103-L122) defines `ConsumerStatusShortMessage`:
+[src/documents/consumer.py:103-122](../../src/documents/consumer.py#L103-L122) defines `ConsumerStatusShortMessage`:
 
 ```python
 class ConsumerStatusShortMessage(StrEnum):
@@ -90,7 +90,7 @@ Compare to the alternative — a module-level dict of string constants — which
 
 ## Dataclasses and `__post_init__`
 
-[src/documents/data_models.py:162-187](../src/documents/data_models.py#L162-L187) defines `ConsumableDocument`:
+[src/documents/data_models.py:162-187](../../src/documents/data_models.py#L162-L187) defines `ConsumableDocument`:
 
 ```python
 @dataclasses.dataclass
@@ -124,7 +124,7 @@ from __future__ import annotations
 
 This makes all annotations strings (forward references) instead of evaluated expressions. Before PEP 563 was standard, you couldn't write `def f(x: "MyClass")` without quotes when `MyClass` was defined later in the same file, or in a circular import chain. With `from __future__ import annotations`, all annotations are implicitly strings and evaluated lazily.
 
-This is why [src/documents/data_models.py:38](../src/documents/data_models.py#L38) can have `def update(self, other: "DocumentMetadataOverrides")` — without the import at the top, this would need the quotes. With it, it works either way. The quotes are kept here for clarity, but they're redundant.
+This is why [src/documents/data_models.py:38](../../src/documents/data_models.py#L38) can have `def update(self, other: "DocumentMetadataOverrides")` — without the import at the top, this would need the quotes. With it, it works either way. The quotes are kept here for clarity, but they're redundant.
 
 The practical consequence for debugging: if you add `from __future__ import annotations` to a file that did runtime annotation inspection (e.g., `get_type_hints()`), you will break it unless you also pass `include_extras=True`. Django and DRF do some annotation inspection internally; this is why mixing `from __future__ import annotations` with custom form/serializer metaclass tricks requires care.
 
@@ -147,12 +147,12 @@ The practical consequence for debugging: if you add `from __future__ import anno
 
 ## Drills
 
-1. Open [src/documents/data_models.py:38-99](../src/documents/data_models.py#L38-L99). The `tag_ids` merge uses `self.tag_ids.extend(other.tag_ids)` then `list(set(...))` to deduplicate. Write out what happens if you replace those two lines with `self.tag_ids = list(set(self.tag_ids + other.tag_ids))`. Is the behavior identical? What is the difference in terms of object identity?
+1. Open [src/documents/data_models.py:38-99](../../src/documents/data_models.py#L38-L99). The `tag_ids` merge uses `self.tag_ids.extend(other.tag_ids)` then `list(set(...))` to deduplicate. Write out what happens if you replace those two lines with `self.tag_ids = list(set(self.tag_ids + other.tag_ids))`. Is the behavior identical? What is the difference in terms of object identity?
 
-2. In [src/documents/consumer.py:103-122](../src/documents/consumer.py#L103-L122), `ConsumerStatusShortMessage` inherits from `StrEnum`. Without running it, predict: what does `str(ConsumerStatusShortMessage.FINISHED)` return? What does `ConsumerStatusShortMessage.FINISHED.value` return? Are they the same? Check your answer with Python 3.11.
+2. In [src/documents/consumer.py:103-122](../../src/documents/consumer.py#L103-L122), `ConsumerStatusShortMessage` inherits from `StrEnum`. Without running it, predict: what does `str(ConsumerStatusShortMessage.FINISHED)` return? What does `ConsumerStatusShortMessage.FINISHED.value` return? Are they the same? Check your answer with Python 3.11.
 
 3. Find all files in `src/` that start with `from __future__ import annotations`. Do they all have circular import relationships or forward references that require it? Can you find one where it's unnecessary? (Hint: grep for `TYPE_CHECKING` blocks — files that already guard all their potentially-circular imports may not need the future import.)
 
-4. Open [src/documents/data_models.py:162-187](../src/documents/data_models.py#L162-L187). The comment says `__post_init__` is not called when the object is unpickled. Verify this claim: write a short Python script that creates a `ConsumableDocument`-like dataclass, pickles it, unpickles it, and checks whether `__post_init__` ran. (Use `print()` in `__post_init__` as your probe.)
+4. Open [src/documents/data_models.py:162-187](../../src/documents/data_models.py#L162-L187). The comment says `__post_init__` is not called when the object is unpickled. Verify this claim: write a short Python script that creates a `ConsumableDocument`-like dataclass, pickles it, unpickles it, and checks whether `__post_init__` ran. (Use `print()` in `__post_init__` as your probe.)
 
 5. The `DocumentMetadataOverrides.update()` method uses `is not None` guards rather than truthiness checks. Find one field where using a truthiness check instead (`if other.title:`) would introduce a subtle bug. Explain why.

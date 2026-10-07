@@ -10,7 +10,7 @@ Instead of covering SSR, this file covers the client-side boundary decisions tha
 
 ## Client-Side Routing
 
-Angular's `Router` maps URL paths to components. The routing configuration is in [src-ui/src/app/app-routing.module.ts](../src-ui/src/app/app-routing.module.ts). Routes define which component renders for each URL path.
+Angular's `Router` maps URL paths to components. The routing configuration is in [src-ui/src/app/app-routing.module.ts](../../src-ui/src/app/app-routing.module.ts). Routes define which component renders for each URL path.
 
 When the user clicks a link or calls `router.navigate()`, Angular:
 1. Matches the URL to a route
@@ -24,7 +24,7 @@ No HTTP request is made for the navigation itself — the HTML, CSS, and JavaScr
 
 ## Route Guards
 
-Route guards control whether a user can navigate to a route. Open [src-ui/src/app/guards/](../src-ui/src/app/guards/) to see the guards defined in this codebase. Common guard types:
+Route guards control whether a user can navigate to a route. Open [src-ui/src/app/guards/](../../src-ui/src/app/guards/) to see the guards defined in this codebase. Common guard types:
 
 **`CanActivate`:** Can the user navigate to this route? Used for auth and permission checks.
 **`CanDeactivate`:** Can the user navigate away from this route? Used for unsaved-changes warnings.
@@ -37,7 +37,7 @@ The document detail component likely implements a `CanDeactivate` guard via the 
 
 Large Angular apps use lazy loading to split the bundle into chunks. Instead of downloading all components on startup, the app loads chunks on demand when routes are first visited.
 
-Search [src-ui/src/app/app-routing.module.ts](../src-ui/src/app/app-routing.module.ts) for `loadComponent` or `loadChildren` — these indicate lazy-loaded routes.
+Search [src-ui/src/app/app-routing.module.ts](../../src-ui/src/app/app-routing.module.ts) for `loadComponent` or `loadChildren` — these indicate lazy-loaded routes.
 
 ```typescript
 // Illustrative structure — verify in actual file
@@ -79,7 +79,7 @@ Django uses CSRF tokens to protect state-changing requests (POST, PUT, PATCH, DE
 
 The codebase uses the `ngx-cookie-service` package to read the `csrftoken` cookie that Django sets, and an Angular HTTP interceptor adds the `X-CSRFToken` header to mutating requests.
 
-Look in [src-ui/src/app/interceptors/](../src-ui/src/app/interceptors/) for the CSRF interceptor. This is a standard Angular pattern: interceptors wrap all HTTP requests/responses, making them the right place for cross-cutting concerns like auth, error handling, and CSRF.
+Look in [src-ui/src/app/interceptors/](../../src-ui/src/app/interceptors/) for the CSRF interceptor. This is a standard Angular pattern: interceptors wrap all HTTP requests/responses, making them the right place for cross-cutting concerns like auth, error handling, and CSRF.
 
 ---
 
@@ -105,12 +105,12 @@ If you were adding public-facing features (e.g., the share link page), you'd nee
 
 ## Drills
 
-1. Open [src-ui/src/app/app-routing.module.ts](../src-ui/src/app/app-routing.module.ts). Which routes are lazy-loaded? Which are eagerly loaded? Is the document list lazily loaded? The settings page?
+1. Open [src-ui/src/app/app-routing.module.ts](../../src-ui/src/app/app-routing.module.ts). Which routes are lazy-loaded? Which are eagerly loaded? Is the document list lazily loaded? The settings page?
 
 2. Find the CSRF interceptor in `src-ui/src/app/interceptors/`. What conditions cause it to skip adding the CSRF header? (Hint: GET, HEAD, and OPTIONS requests don't need CSRF protection.)
 
 3. Find the route guard for the document detail that warns about unsaved changes. What method on the `DirtyComponent` does it call? How does the guard handle the case where the component is not a `DirtyComponent`?
 
-4. The share link page (`/share/{token}`) is served by Django, not Angular. Open [src/paperless/urls.py](../src/paperless/urls.py) and find the `SharedLinkView`. Why does this design decision make sense for a page that must be publicly accessible?
+4. The share link page (`/share/{token}`) is served by Django, not Angular. Open [src/paperless/urls.py](../../src/paperless/urls.py) and find the `SharedLinkView`. Why does this design decision make sense for a page that must be publicly accessible?
 
 5. If you added a new top-level route `/admin-dashboard` that should only be accessible to superusers, where would you add it and what guard would you write? Sketch the guard implementation.

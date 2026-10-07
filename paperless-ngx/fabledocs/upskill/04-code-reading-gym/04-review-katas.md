@@ -26,13 +26,15 @@ Expected findings — Blocking: `cache_page` caches *across users* → permissio
 Fake diff summary: adds `autoretry_for=(Exception,), max_retries=5` to `consume_file`.
 Files this resembles: [tasks.py#L123-L220](../../../src/documents/tasks.py#L123-L220)
 Expected findings — Blocking: consumption is not idempotent end-to-end — duplicates rejected by checksum would make retries fail differently, and partial failures (post-commit) would *re-consume and duplicate*; original file may already be deleted (L737-L743) so retry input is gone. Important: retrying `Exception` includes permanent errors (unsupported type) — wasted work, confusing task history. Optional: retry only preflight-stage IO errors.
-This kata's lesson is the sentence from [03-.../04](../../03-architecture-and-patterns/04-side-effects-async-and-reliability.md): *retry policy must follow idempotency.*
+This kata's lesson is the sentence from [03-.../04](../03-architecture-and-patterns/04-side-effects-async-and-reliability.md): *retry policy must follow idempotency.*
 
 ## Kata 4: "Let workflows call internal services"
 
-Fake diff summary: changes `WEBHOOKS_ALLOW_INTERNAL_REQUESTS` default to `True` and removes the `is_public_ip` loop in `WebhookTransport` "since it broke my homelab setup".
+Fake diff summary: removes the `is_public_ip` loop in `WebhookTransport` "since it broke my homelab setup".
 Files this resembles: [webhooks.py#L43-L49](../../../src/documents/workflows/webhooks.py#L43-L49)
-Expected findings — Blocking: reopens SSRF to metadata endpoints/internal admin for every deployment, to fix one user's config problem — the setting already exists as an opt-in; defaults are a security contract. Important: removing the loop (not just the default) deletes the defense entirely, even for users who opted out. Optional: docs pointer for homelab users.
+Expected findings — Blocking: deletes the private-IP defense for every operator who set `PAPERLESS_WEBHOOKS_ALLOW_INTERNAL_REQUESTS=false`, to fix one user's config problem that the setting already solves. Important: the loop is the *only* runtime private-IP check on the webhook path (`send_webhook` calls `validate_outbound_http_url` with `allow_internal=True`, [webhooks.py#L86-L92](../../../src/documents/workflows/webhooks.py#L86-L92)). Optional: docs pointer for homelab users.
+
+> Status 2026-10-06: the shipped default is already permissive — `WEBHOOKS_ALLOW_INTERNAL_REQUESTS` defaults to `"true"` ([settings/__init__.py#L1158-L1161](../../../src/paperless/settings/__init__.py#L1158-L1161); `docs/configuration.md` says "Defaults to true, which allows internal requests"). So internal/metadata targets are reachable out of the box; the block is opt-in. A stronger version of this kata: review a PR that flips the default to `false` — weigh the security gain against breaking every homelab webhook on upgrade.
 
 ## Kata 5: "Show upload errors nicer"
 

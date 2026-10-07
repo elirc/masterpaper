@@ -15,7 +15,7 @@ The "my best guess" line is load-bearing: it converts "do my thinking" into "che
 
 ## Reporting a bug
 
-Minimal repro or it didn't happen: exact version (2.20.15), deployment (docker/bare), steps, expected vs actual, logs with the task-id correlation this repo gives you ([05-.../06](../../05-quality-engineering/06-observability-and-operations.md)). If you can point at code — [SECURITY.md](../../../SECURITY.md) exists for vulnerabilities; **never** open public issues for those.
+Minimal repro or it didn't happen: exact version (2.20.15), deployment (docker/bare), steps, expected vs actual, logs with the task-id correlation this repo gives you ([05-.../06](../05-quality-engineering/06-observability-and-operations.md)). If you can point at code — [SECURITY.md](../../../SECURITY.md) exists for vulnerabilities; **never** open public issues for those.
 
 ## Proposing a feature
 
@@ -29,4 +29,4 @@ Lead with the user problem, not your solution. Reference how existing features s
 
 ## Respectful disagreement (the transferable script)
 
-1. Restate their position until they'd sign it. 2. Name the shared goal. 3. Present your evidence delta. 4. Propose a cheap experiment or a reversible default. 5. Commit fully to the outcome either way. This script is also the answer to the interview staple "tell me about a technical disagreement" — see [08-.../06](../../08-interview-prep/06-behavioral-star-stories.md) story 6.
+1. Restate their position until they'd sign it. 2. Name the shared goal. 3. Present your evidence delta. 4. Propose a cheap experiment or a reversible default. 5. Commit fully to the outcome either way. This script is also the answer to the interview staple "tell me about a technical disagreement" — see [08-.../06](../08-interview-prep/06-behavioral-star-stories.md) story 6.

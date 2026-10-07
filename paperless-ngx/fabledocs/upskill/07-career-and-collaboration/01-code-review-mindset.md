@@ -11,7 +11,7 @@ Review in layers, cheapest concern last:
 ## Repo-specific checklist ("does it fit" for paperless-ngx)
 
 - New endpoint: registered on the router or wired in [urls.py](../../../src/paperless/urls.py); uses the standard permission classes/mixins ([views.py#L955-L961](../../../src/documents/views.py#L943-L961)); appears correctly in the OpenAPI schema; API-version impact stated.
-- New read path: permission filtering applied and *shown* in the PR description (the [05-.../05 checklist](../../05-quality-engineering/05-security-checklist.md)).
+- New read path: permission filtering applied and *shown* in the PR description (the [05-.../05 checklist](../05-quality-engineering/05-security-checklist.md)).
 - Slow work: in a task, never a view; user-visible via PaperlessTask; progress if long.
 - New queryset in a list: prefetch/select_related audit (compare [views.py#L1041-L1066](../../../src/documents/views.py#L1035-L1066)).
 - Soft-delete awareness: correct manager chosen and justified (`objects` vs `global_objects` vs `deleted_objects`).

@@ -24,7 +24,7 @@ A `GET /api/documents/?tags__id__all=5&ordering=-created` request travels throug
 
 ## DRF ViewSets and the Router
 
-[src/paperless/urls.py:70-95](../src/paperless/urls.py#L70-L95):
+[src/paperless/urls.py:70-95](../../src/paperless/urls.py#L70-L95):
 ```python
 api_router = DefaultRouter()
 api_router.register(r"correspondents", CorrespondentViewSet)
@@ -48,7 +48,7 @@ Custom actions (decorated with `@action`) get additional URLs:
 
 ## The `PassUserMixin`: Passing Request Context to Serializers
 
-[src/documents/views.py:360-382](../src/documents/views.py#L360-L382):
+[src/documents/views.py:360-382](../../src/documents/views.py#L360-L382):
 
 ```python
 class PassUserMixin(GenericAPIView[Any]):
@@ -70,7 +70,7 @@ This is a clean solution to a common DRF pain point: serializers that need reque
 
 ## The `BulkPermissionMixin`: N+1 Defense for Permissions
 
-[src/documents/views.py:385-440](../src/documents/views.py#L385-L440):
+[src/documents/views.py:385-440](../../src/documents/views.py#L385-L440):
 
 ```python
 class BulkPermissionMixin:
@@ -115,7 +115,7 @@ Middleware ordering matters. `AuthenticationMiddleware` must run after `SessionM
 
 DRF doesn't support conditional HTTP (`If-None-Match`, `If-Modified-Since`) out of the box. The document detail view uses Django's `@condition` decorator to support efficient caching:
 
-Look for `@condition`, `@last_modified`, `metadata_etag`, and `preview_etag` in [src/documents/views.py](../src/documents/views.py) and [src/documents/conditionals.py](../src/documents/conditionals.py). These let the browser cache thumbnails and previews efficiently: the server checks if the document has changed since the last request and returns `304 Not Modified` if not, without regenerating the thumbnail.
+Look for `@condition`, `@last_modified`, `metadata_etag`, and `preview_etag` in [src/documents/views.py](../../src/documents/views.py) and [src/documents/conditionals.py](../../src/documents/conditionals.py). These let the browser cache thumbnails and previews efficiently: the server checks if the document has changed since the last request and returns `304 Not Modified` if not, without regenerating the thumbnail.
 
 ---
 
@@ -147,7 +147,7 @@ These actions return non-JSON responses (file downloads, streamed bytes) using `
 
 ## Drills
 
-1. Open [src/documents/views.py](../src/documents/views.py) and find the `UnifiedSearchViewSet` class. What base classes does it inherit from? What mixins? How does each mixin affect its behavior?
+1. Open [src/documents/views.py](../../src/documents/views.py) and find the `UnifiedSearchViewSet` class. What base classes does it inherit from? What mixins? How does each mixin affect its behavior?
 
 2. The `BulkPermissionMixin._get_object_perms` fetches permissions in bulk. Without the mixin, how many database queries would a page of 25 documents generate for permissions? With the mixin, how many? Write the calculation.
 

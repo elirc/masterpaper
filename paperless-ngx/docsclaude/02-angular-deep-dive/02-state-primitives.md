@@ -29,13 +29,13 @@ current$.subscribe(v => console.log('B:', v))   // logs "B: 1" immediately (last
 current$.next(2)  // logs "A: 2", "B: 2"
 ```
 
-`DocumentListViewService` uses this pattern for the active view state. When the component subscribes, it immediately receives the current state.
+`DocumentListViewService` does **not** use this pattern (corrected 2026-10-06). Its active view state is a plain `ListViewState` object read through getters (`get documents()`, `activeListViewState`), and components re-render via Zone.js change detection when `reload()` mutates it. In this codebase, `BehaviorSubject` only appears in a few components (e.g. `document-detail.component.ts`). Compare the two designs: what does a getter-backed service lose (no push to `OnPush` components) and gain (no subscription bookkeeping)?
 
 ---
 
 ## The `Subject` as an Unsubscribe Mechanism
 
-[src-ui/src/app/services/document-list-view.service.ts:127](../src-ui/src/app/services/document-list-view.service.ts#L127):
+[src-ui/src/app/services/document-list-view.service.ts:127](../../src-ui/src/app/services/document-list-view.service.ts#L127):
 ```typescript
 private unsubscribeNotifier: Subject<any> = new Subject()
 ```
@@ -53,7 +53,7 @@ Angular state lives in one of four places. Knowing where state belongs is a seni
 | Location | Mechanism | When to use |
 |---|---|---|
 | Component local | `private value = ...` or `@Signal` | UI state: is this dropdown open? What is the hover state? |
-| Service (lifted) | `BehaviorSubject` in injectable service | Shared state: current user, current filter rules, document list |
+| Service (lifted) | Injectable singleton service: `BehaviorSubject` in general Angular practice. Here: plain fields + getters + `Subject` notifiers (see note below) | Shared state: current user, current filter rules, document list |
 | URL | Router query params | Navigation state: current page, current filters |
 | Server | HTTP API response | Persisted data: documents, tags, correspondents |
 
@@ -66,7 +66,7 @@ Angular state lives in one of four places. Knowing where state belongs is a seni
 
 ## `DocumentListViewService`: State Architecture in Practice
 
-[src-ui/src/app/services/document-list-view.service.ts](../src-ui/src/app/services/document-list-view.service.ts) is the best example of service-level state in this codebase. It holds:
+[src-ui/src/app/services/document-list-view.service.ts](../../src-ui/src/app/services/document-list-view.service.ts) is the best example of service-level state in this codebase. It holds:
 
 - `listViewStates: Map<number, ListViewState>` — one state per saved view ID (`null` = default list)
 - `_activeSavedViewId: number` — which view is active
@@ -109,7 +109,9 @@ count.set(5)  // logs "count is 5", doubled is now 10
 
 Signals integrate with Angular's change detection: a component that reads a signal is automatically marked for re-check when the signal changes, without Zone.js. This allows Angular to eventually drop Zone.js (Angular's "zoneless" future).
 
-The paperless-ngx codebase uses signals minimally as of this writing — it predates widespread signal adoption. You may see occasional `signal()` usage in newer components, but the dominant pattern is RxJS BehaviorSubject/Subject.
+The paperless-ngx codebase predates widespread signal adoption.
+
+> **Verified 2026-10-06 (Angular ~21.2.10):** a grep of `src-ui/src/app` (non-spec `.ts`) finds **zero** `signal(`/`signal<` calls. `BehaviorSubject` appears in only four *components* (`config`, `settings`, `document-detail`, `saved-views`) and in **no** service. Shared service state such as `DocumentListViewService` lives in plain private fields (`listViewStates: Map<number, ListViewState>`, keyed by saved-view id, with `null` for the default view) exposed through getters like `get documents()`. Change notification uses `Subject`s and `takeUntil(this.unsubscribeNotifier)`. The dominant pattern is "mutable service fields + Zone.js change detection," not BehaviorSubject stores.
 
 ---
 
@@ -129,7 +131,7 @@ The paperless-ngx codebase uses signals minimally as of this writing — it pred
 
 ## Drills
 
-1. Open [src-ui/src/app/services/document-list-view.service.ts](../src-ui/src/app/services/document-list-view.service.ts). The service stores `listViewStates: Map<number, ListViewState>`. What is the key? What does `null` as a key mean? How many `ListViewState` objects can coexist at once?
+1. Open [src-ui/src/app/services/document-list-view.service.ts](../../src-ui/src/app/services/document-list-view.service.ts). The service stores `listViewStates: Map<number, ListViewState>`. What is the key? What does `null` as a key mean? How many `ListViewState` objects can coexist at once?
 
 2. Find a `BehaviorSubject` in any service in the codebase. Identify its initial value. Is that initial value "safe" — i.e., does it represent a valid, renderable state, or does the template need to guard against it?
 

@@ -17,7 +17,7 @@ Then look at the actual `get_queryset()` and `get_serializer_context()` in the c
 
 ## Exercise 3.2 — N+1 Hunt
 
-Open [src/documents/views.py](../src/documents/views.py) and find the `UnifiedSearchViewSet.get_queryset()`. Is there a `select_related` for `correspondent`? What if a user has 50 documents each with a different correspondent — how many queries does the list endpoint make?
+Open [src/documents/views.py](../../src/documents/views.py) and find the `UnifiedSearchViewSet.get_queryset()`. Is there a `select_related` for `correspondent`? What if a user has 50 documents each with a different correspondent — how many queries does the list endpoint make?
 
 Then check whether there's a `correspondent` in `select_related`. If it's there, explain why. If it's not, propose the fix.
 

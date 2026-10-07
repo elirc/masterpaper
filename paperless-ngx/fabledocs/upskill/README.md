@@ -4,7 +4,7 @@ A training lab built on this repository for one learner: a **junior fullstack JS
 
 ## What this repo is
 
-Paperless-ngx is a community-maintained document management system: you feed it scans, PDFs, and email attachments; it OCRs them, extracts text and dates, auto-classifies them with a trained model, indexes them for full-text search, and serves them through a web UI with per-object permissions, share links, and automation workflows. The backend is **Django 5.2 + Django REST Framework**, with **Celery** workers over Redis doing all heavy processing, **Tantivy** for search, and Postgres/MariaDB/SQLite for persistence ([pyproject.toml](../../pyproject.toml#L16-L82)). The frontend is a separate **Angular 21 + TypeScript** SPA in [src-ui/](../../src-ui/src/app), talking to the API over REST and a WebSocket status channel. It is a mature, security-conscious codebase (~26k lines of backend Python, hundreds of frontend components) — big enough that navigating it *is* the skill being trained.
+Paperless-ngx is a community-maintained document management system: you feed it scans, PDFs, and email attachments; it OCRs them, extracts text and dates, auto-classifies them with a trained model, indexes them for full-text search, and serves them through a web UI with per-object permissions, share links, and automation workflows. The backend is **Django 5.2 + Django REST Framework**, with **Celery** workers over Redis doing all heavy processing, **Tantivy** for search, and Postgres/MariaDB/SQLite for persistence ([pyproject.toml](../../pyproject.toml#L16-L82)). The frontend is a separate **Angular 21 + TypeScript** SPA in [src-ui/](../../src-ui/src/app), talking to the API over REST and a WebSocket status channel. It is a mature, security-conscious codebase (~41k lines of backend Python excluding tests and migrations, ~105k including them; hundreds of frontend components) — big enough that navigating it *is* the skill being trained.
 
 The stack twist for you: the frontend is squarely in your JS/TS lane; the backend is Python. That is deliberate practice — mid-level engineers are expected to read an unfamiliar server language and still find the validation boundary, the transaction, and the authorization check. Each backend module here maps the Django idea to its Node/Express/Nest equivalent.
 
@@ -17,9 +17,9 @@ The stack twist for you: the frontend is squarely in your JS/TS lane; the backen
 | Architecture | [03-architecture-and-patterns/](03-architecture-and-patterns/README.md) | Boundaries, data model, authz, async reliability, 16 pattern cards, critique |
 | Reading gym | [04-code-reading-gym/](04-code-reading-gym/README.md) | Annotation drills, trace tables, fake-code contrasts, review katas |
 | Quality | [05-quality-engineering/](05-quality-engineering/README.md) | Testing, debugging, performance, security checklist, observability |
-| Contribution | [06-contribution-practice/](06-contribution-practice/README.md) | 18 junior tickets, 12 mid-level tickets, 6 senior projects, katas |
+| Contribution | [06-contribution-practice/](06-contribution-practice/README.md) | 16 junior tickets, 12 mid-level tickets, 6 senior projects, katas |
 | Career | [07-career-and-collaboration/](07-career-and-collaboration/README.md) | Review mindset, PRs/RFCs, maintainer communication |
-| **Interview prep** | [08-interview-prep/](08-interview-prep/README.md) | 50+ question cards (mostly repo-anchored), system design walkthrough, STAR stories, cram plan |
+| **Interview prep** | [08-interview-prep/](08-interview-prep/README.md) | 40 question cards (14 JS/TS + 12 frontend + 14 API/data, mostly repo-anchored), system design walkthrough, STAR stories, cram plan |
 | Reference | [09-reference/](09-reference/) | Command cheatsheet, risk register, rubrics, verification log |
 
 ## How to use it
@@ -44,6 +44,7 @@ The stack twist for you: the frontend is squarely in your JS/TS lane; the backen
 - **Commands** are marked __verified__ (actually run while authoring) or __inferred__ (read from manifests/CI). Almost everything here is __inferred__ — this pack was authored on Windows and the repo targets Linux/macOS.
 - **Drills grade themselves.** Each drill ends with Basic/Solid/Strong criteria. Grade honestly; "Strong" always requires naming an invariant, a risk, or an alternative — that is also what separates a mid-level interview answer from a junior one.
 - **Uncertainty is labeled.** Anything not directly read is marked *investigate* or *inferred*, never asserted.
+- **Status 2026-10-06:** re-verified statically against the repo's single snapshot commit (v2.20.15 unchanged). All line anchors still resolve; two seams were sharpened — the dedupe TOCTOU (checksum uniqueness was *removed* by migration 0005) and the webhook SSRF defense (private-IP block is opt-in, default off). Details in the [verification log](09-reference/verification-log.md) and [risk register](09-reference/risk-register.md) row 13.
 
 ## The mindset ladder
 

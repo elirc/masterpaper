@@ -6,7 +6,7 @@ Use this as a guided tour, not a checklist to memorize.
 
 | Order | File | Why It Matters | Look For | Do Not Get Distracted By |
 | --- | --- | --- | --- | --- |
-| 1 | [`README.md`](../../../README.md#L25-L28) | Product identity. | What problem the app solves. | Badges and project history. |
+| 1 | [`README.md`](../../../README.md#L20-L24) | Product identity. | What problem the app solves. | Badges and project history. |
 | 2 | [`CONTRIBUTING.md`](../../../CONTRIBUTING.md#L1-L37) | Contribution norms. | Branch, testing, feature-request expectations. | Org governance details at first. |
 | 3 | [`src/paperless/urls.py`](../../../src/paperless/urls.py#L70-L90) | API map. | Router registrations. | Every nested auth URL. |
 | 4 | [`src-ui/src/app/app-routing.module.ts`](../../../src-ui/src/app/app-routing.module.ts#L28-L90) | UI map. | Route to component and permission guard. | Long admin route list. |

@@ -4,6 +4,8 @@ Running log of what was inspected while authoring this curriculum. Anything not 
 
 **Date:** 2026-07-11. **Repo state:** paperless-ngx v2.20.15 (from `pyproject.toml` / `src-ui/package.json`), freshly cloned, **no `.git` directory** — git history is unavailable, so all claims come from the working tree, not commits.
 
+> Status 2026-10-06: the tree now lives in a single snapshot commit ("Back up Desktop workspace snapshot") of the enclosing `masterpaper` repo — still no upstream history. A static re-verification pass against that commit confirmed: version 2.20.15 in both manifests; Angular `~21.2`, Jest 30.3, pnpm 10.17; every `path#Lx-Ly` anchor in this tree resolves inside its file; all listed line counts match except `webhooks.py` (138, not 139) and `consumers.py` (62, not 63). Fixed in that pass: 26 repo links in `00-fast-track.md` that used `../` instead of `../../`, 11 sibling-module links using `../../0x-…` instead of `../0x-…`, and the webhook private-IP block being described as default-on (it is opt-in; see risk-register row 13).
+
 ## Commands run
 
 | Command | Result |
@@ -21,8 +23,8 @@ Running log of what was inspected while authoring this curriculum. Anything not 
 - `src/documents/tasks.py` (767 lines — all Celery tasks)
 - `src/documents/permissions.py` (345 lines)
 - `src/paperless/urls.py` (429 lines — full route map)
-- `src/documents/workflows/webhooks.py` (139 lines — SSRF-safe transport)
-- `src/paperless/consumers.py` (63 lines — WebSocket StatusConsumer)
+- `src/documents/workflows/webhooks.py` (138 lines — SSRF-hardened transport)
+- `src/paperless/consumers.py` (62 lines — WebSocket StatusConsumer)
 - `src-ui/src/app/services/rest/abstract-paperless-service.ts` (164 lines)
 - `src-ui/src/app/services/upload-documents.service.ts` (62 lines)
 

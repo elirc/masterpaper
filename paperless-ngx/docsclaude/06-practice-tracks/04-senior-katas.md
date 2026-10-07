@@ -21,7 +21,7 @@ These are design and reasoning challenges. The goal is not to produce a correct 
 
 ## Kata 2: Distributed Transaction Problem
 
-**The situation:** The consumption pipeline does: (1) `transaction.atomic()` to write the document, (2) file move outside the transaction, (3) search index update via signal. These are three separate operations that cannot all be atomic.
+**The situation:** The consumption pipeline does three things: (1) inside one `transaction.atomic()` block, write the document row, run the `document_consumption_finished` handlers, and copy the files into the media dirs (the filesystem part cannot roll back); (2) later file renames via `update_filename_and_move_files`; (3) a search index update via the `add_to_index` signal handler. These operations cannot all be atomic together. (Corrected 2026-10-06: an earlier version said the initial file move was outside the transaction.)
 
 **The question:** Design a recovery mechanism better than the current sanity checker. Your design should:
 1. Detect inconsistencies automatically (not require a periodic sanity check)
@@ -29,7 +29,7 @@ These are design and reasoning challenges. The goal is not to produce a correct 
 3. Handle the case where the search index is out of sync with the database
 4. Be implementable without changing the core transaction structure
 
-**Strong answer indicators:** Proposes a state machine on the `PaperlessTask` or `Document` model (e.g., `status` field with `CONSUMING`, `CONSUMED`, `FAILED` states). Notes that "file missing" is expected during a short window after the transaction commits. Proposes a delayed check (run after N minutes) rather than an immediate check. Identifies that search index sync is a separate problem from file sync. Avoids proposing a two-phase commit (correct instinct: too complex for this use case).
+**Strong answer indicators:** Proposes a state machine on the `PaperlessTask` or `Document` model (e.g., `status` field with `CONSUMING`, `CONSUMED`, `FAILED` states). Notes that "file on disk with no row" is expected during the short window before the consumer's transaction commits. Proposes a delayed check (run after N minutes) rather than an immediate check. Identifies that search index sync is a separate problem from file sync. Avoids proposing a two-phase commit (correct instinct: too complex for this use case).
 
 ---
 

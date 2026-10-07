@@ -90,7 +90,7 @@ Predict: which `print` statements execute and in what order?
 
 ### Exercise 1.4 — Mutation in `DocumentMetadataOverrides`
 
-Open [src/documents/data_models.py:38-99](../src/documents/data_models.py#L38-L99). Trace through this scenario:
+Open [src/documents/data_models.py:38-99](../../src/documents/data_models.py#L38-L99). Trace through this scenario:
 
 ```python
 a = DocumentMetadataOverrides(tag_ids=[1, 2])
@@ -128,7 +128,7 @@ Without looking at Django Channels source, sketch the message flow:
 1. `ProgressManager._send_progress(50, 100, "working", "parsing")` is called inside a Celery task
 2. The browser receives a WebSocket message with the progress data
 
-Fill in every intermediate step. Then open the actual code ([src/documents/plugins/helpers.py](../src/documents/plugins/helpers.py), [src/paperless/consumers.py](../src/paperless/consumers.py)) and correct your sketch.
+Fill in every intermediate step. Then open the actual code ([src/documents/plugins/helpers.py](../../src/documents/plugins/helpers.py), [src/paperless/consumers.py](../../src/paperless/consumers.py)) and correct your sketch.
 
 **Rubric:** A strong answer has 5+ distinct steps, names the channel layer, and correctly identifies that the Celery worker uses `async_to_sync` to call the async channel layer from synchronous code.
 
@@ -186,7 +186,7 @@ class TagService extends AbstractPaperlessService<Tag> {
 
 ### Exercise 1.9 — Open-Ended: Design Critique
 
-Read [src-ui/src/app/services/rest/abstract-paperless-service.ts:79-96](../src-ui/src/app/services/rest/abstract-paperless-service.ts#L79-L96). The `listAll()` cache uses `shareReplay({ bufferSize: 1, refCount: true })`.
+Read [src-ui/src/app/services/rest/abstract-paperless-service.ts:79-96](../../src-ui/src/app/services/rest/abstract-paperless-service.ts#L79-L96). The `listAll()` cache uses `shareReplay({ bufferSize: 1, refCount: true })`.
 
 Write a 2-paragraph critique:
 1. What does this cache guarantee? What does it not guarantee?

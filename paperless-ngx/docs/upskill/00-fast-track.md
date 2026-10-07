@@ -47,7 +47,7 @@ Pause and predict: why does search still need permission filtering even if the A
 
 ## First 10 Files To Open
 
-1. [`README.md`](../../README.md#L25-L28) - product identity.
+1. [`README.md`](../../README.md#L20-L24) - product identity.
 2. [`CONTRIBUTING.md`](../../CONTRIBUTING.md#L1-L37) - contribution norms and branch expectations.
 3. [`pyproject.toml`](../../pyproject.toml#L1-L90) - Python runtime and dependency shape.
 4. [`src-ui/package.json`](../../src-ui/package.json#L4-L10) - frontend commands.

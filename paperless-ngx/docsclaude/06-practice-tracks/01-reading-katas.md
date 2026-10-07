@@ -6,7 +6,7 @@ Each kata is a focused code-reading exercise. The goal is to build the skill of 
 
 ## Kata 1: The Plugin Chain
 
-**File:** [src/documents/plugins/base.py](../src/documents/plugins/base.py) and [src/documents/tasks.py](../src/documents/tasks.py)
+**File:** [src/documents/plugins/base.py](../../src/documents/plugins/base.py) and [src/documents/tasks.py](../../src/documents/tasks.py)
 
 **Questions:**
 1. What are the four lifecycle methods of `ConsumeTaskPlugin`? For each, when is it called?
@@ -20,7 +20,7 @@ Each kata is a focused code-reading exercise. The goal is to build the skill of 
 
 ## Kata 2: The Override Merge
 
-**File:** [src/documents/data_models.py:38-99](../src/documents/data_models.py#L38-L99)
+**File:** [src/documents/data_models.py:38-99](../../src/documents/data_models.py#L38-L99)
 
 **Questions:**
 1. `update()` has two behaviors: "last writer wins" for scalar fields and "merge and deduplicate" for list fields. Write down which fields use each behavior.
@@ -34,7 +34,7 @@ Each kata is a focused code-reading exercise. The goal is to build the skill of 
 
 ## Kata 3: The Permission Check
 
-**File:** [src/documents/permissions.py](../src/documents/permissions.py)
+**File:** [src/documents/permissions.py](../../src/documents/permissions.py)
 
 **Questions:**
 1. `PaperlessObjectPermissions.has_object_permission()` has three branches. Draw a flowchart of the decision tree.
@@ -48,7 +48,7 @@ Each kata is a focused code-reading exercise. The goal is to build the skill of 
 
 ## Kata 4: The Serializer Validation
 
-**File:** [src/documents/serialisers.py:1-165](../src/documents/serialisers.py#L1-L165)
+**File:** [src/documents/serialisers.py:1-165](../../src/documents/serialisers.py#L1-L165)
 
 **Questions:**
 1. `DynamicFieldsModelSerializer.__init__()` accepts a `fields` parameter. Trace how `fields` is used to modify the serializer. What happens if `fields=["id", "title"]` is passed?
@@ -62,7 +62,7 @@ Each kata is a focused code-reading exercise. The goal is to build the skill of 
 
 ## Kata 5: The Query Filter
 
-**File:** [src/documents/filters.py](../src/documents/filters.py)
+**File:** [src/documents/filters.py](../../src/documents/filters.py)
 
 **Questions:**
 1. What is the difference between `CHAR_KWARGS`, `ID_KWARGS`, and `INT_KWARGS`? Give an example of a URL query parameter that each would match.
@@ -76,7 +76,7 @@ Each kata is a focused code-reading exercise. The goal is to build the skill of 
 
 ## Kata 6: The Suggestion Cache
 
-**File:** [src/documents/caching.py:132-160](../src/documents/caching.py#L132-L160)
+**File:** [src/documents/caching.py:132-160](../../src/documents/caching.py#L132-L160)
 
 **Questions:**
 1. The function calls `cache.get_many` with three keys. List the three keys. What Redis command does `get_many` map to?
@@ -90,7 +90,7 @@ Each kata is a focused code-reading exercise. The goal is to build the skill of 
 
 ## Kata 7: The File Move
 
-**File:** [src/documents/signals/handlers.py:433-667](../src/documents/signals/handlers.py#L433-L667) — `update_filename_and_move_files`
+**File:** [src/documents/signals/handlers.py:433-667](../../src/documents/signals/handlers.py#L433-L667) — `update_filename_and_move_files`
 
 **Questions:**
 1. The function calls `instance.refresh_from_db()` at the start of the critical section (inside the `FileLock`). Why? What happens without the refresh if two saves are queued for the same document?
@@ -104,7 +104,7 @@ Each kata is a focused code-reading exercise. The goal is to build the skill of 
 
 ## Kata 8: The Workflow Engine
 
-**File:** [src/documents/signals/handlers.py:854-998](../src/documents/signals/handlers.py#L854-L998) — `run_workflows`
+**File:** [src/documents/signals/handlers.py:854-998](../../src/documents/signals/handlers.py#L854-L998) — `run_workflows`
 
 **Questions:**
 1. The function has two modes: `use_overrides=True` (consumption) and `use_overrides=False` (post-creation). What is different about how each mode handles `WorkflowAction.WorkflowActionType.ASSIGNMENT`?
@@ -118,13 +118,13 @@ Each kata is a focused code-reading exercise. The goal is to build the skill of 
 
 ## Kata 9: The Angular State Service
 
-**File:** [src-ui/src/app/services/document-list-view.service.ts](../src-ui/src/app/services/document-list-view.service.ts)
+**File:** [src-ui/src/app/services/document-list-view.service.ts](../../src-ui/src/app/services/document-list-view.service.ts)
 
 **Questions:**
-1. `listViewStates` is a `Map` with document ID as key. What is the `null` key used for?
-2. `restoreListViewState` reads from localStorage. What happens on first load when there is no localStorage entry?
-3. `currentDocuments$` is a `BehaviorSubject<Document[]>`. If a component subscribes to `currentDocuments$` after `reload()` has already emitted, what value does the subscriber receive immediately?
-4. The service is `providedIn: 'root'`. What are the implications for test isolation? If test A modifies `currentDocuments$`, does test B see the change?
+1. `listViewStates` is a `Map<number, ListViewState>` keyed by **saved-view id** (`_activeSavedViewId`). What is the `null` key used for?
+2. The constructor-time code reads `DOCUMENT_LIST_SERVICE.CURRENT_VIEW_CONFIG` from localStorage and passes it to `restoreListViewState(savedState)`. What happens on first load when there is no localStorage entry, and what happens when the stored JSON is malformed?
+3. The document list is exposed as a plain getter (`get documents()` returns `this.activeListViewState.documents`), not as an Observable. How does a component learn that `reload()` has replaced the list? What would change if the component used `ChangeDetectionStrategy.OnPush`?
+4. The service is `providedIn: 'root'`. What are the implications for test isolation? If test A mutates `listViewStates`, does test B see the change?
 
 **Deliverable:** Written answers. For question 4, explain how to reset the service state between tests.
 
@@ -132,7 +132,7 @@ Each kata is a focused code-reading exercise. The goal is to build the skill of 
 
 ## Kata 10: The Celery Task Lifecycle
 
-**Files:** [src/paperless/celery.py](../src/paperless/celery.py) and [src/documents/signals/handlers.py:1003-1314](../src/documents/signals/handlers.py#L1003-L1314)
+**Files:** [src/paperless/celery.py](../../src/paperless/celery.py) and [src/documents/signals/handlers.py:1003-1314](../../src/documents/signals/handlers.py#L1003-L1314)
 
 **Questions:**
 1. The `before_task_publish` signal handler creates a `PaperlessTask` record in the **publishing process** (the Django web process), not the worker process. Why? What would be missing if this were done in `task_prerun` instead?

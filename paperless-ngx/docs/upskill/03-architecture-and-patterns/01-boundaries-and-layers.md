@@ -23,7 +23,7 @@
 
 - UI and backend duplicate websocket visibility logic: [`StatusConsumer._can_view`](../../../src/paperless/consumers.py#L23-L34) and [`WebsocketStatusService.canViewMessage`](../../../src-ui/src/app/services/websocket-status.service.ts#L208-L226). This is understandable fallback behavior, but duplicated auth semantics can drift.
 - `PostDocumentSerializer.validate_document` reads the uploaded file bytes in full in [`serialisers.py`](../../../src/documents/serialisers.py#L2160-L2178). That is a validation/transport concern with memory implications.
-- Workflow serializers validate webhook URLs in [`serialisers.py`](../../../src/documents/serialisers.py#L3023-L3030), but side-effect policy also depends on settings at `src/paperless/settings/__init__.py:1151-1159`. Keep security policy centralized when possible.
+- Workflow serializers validate webhook URLs in [`serialisers.py`](../../../src/documents/serialisers.py#L3023-L3030), but that check is syntax-only (http/https); the real egress policy runs at send time in [`webhooks.py`](../../../src/documents/workflows/webhooks.py#L71-L138) using `src/paperless/network.py` and settings at `src/paperless/settings/__init__.py:1148-1161`. Policy is split across three places, a good argument for keeping it centralized.
 
 ## Drill
 
